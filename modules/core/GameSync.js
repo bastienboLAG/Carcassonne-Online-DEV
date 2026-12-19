@@ -499,8 +499,8 @@ export class GameSync {
     /**
      * ✨ NOUVEAU — Échange automatique de prisonniers (Extension Tour) : hôte → tous,
      * échange résolu (résolution immédiate sans ambiguïté, ou après un choix du joueur concerné)
-     * ✅ FIX : `freshlyCapturedType` transmis en plus — type du meeple que le capturant vient
-     * de prendre et qui doit lui aussi retourner automatiquement à l'adversaire. Sans ce champ,
+     * ✅ FIX : `freshlyCapturedType` transmis en plus — type du meeple que le capturant
+     * vient de prendre et qui doit lui aussi retourner automatiquement à l'adversaire. Sans ce champ,
      * seul le retour vers le capturant était synchronisé, jamais l'autre sens (cf. TowerUI.js,
      * applyPrisonerExchangeResolved).
      */
@@ -682,7 +682,7 @@ export class GameSync {
             case 'meeple-count-update':
                 if (this.onMeepleCountUpdate) {
                     console.log('🎭 [SYNC] Mise à jour compteur meeples:', data.playerId, data.meeples);
-                    this.onMeepleCountUpdate(data.playerId, data.meeples, data.hasAbbot, data.hasLargeMeeple, data.hasBuilder, data.hasPig);
+                    this.onMeepleCountUpdate(data.playerId, data.meeples, data.hasAbbot, data.hasLargeMeeple, data.hasBuilder, data.hasPig, data.hasMayor); // ✨ NOUVEAU : hasMayor
                 }
                 break;
             case 'score-update':

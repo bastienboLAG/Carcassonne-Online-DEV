@@ -439,6 +439,7 @@ export function placeMeepleViaPortal(x, y, position, meepleType) {
         placedMeeples[meepleKey] = { type: meepleType, color: playerColor, playerId: multiplayer.playerId };
         if (meepleType === 'Abbot')       { player.hasAbbot = false; }
         else if (meepleType === 'Large' || meepleType === 'Large-Farmer') { player.hasLargeMeeple = false; }
+        else if (meepleType === 'Mayor')  { player.hasMayor = false; } // ✨ NOUVEAU : Maire
         else                              { if (player.meeples > 0) player.meeples--; }
         const meepleDisplayUI = _deps.getMeepleDisplayUI();
         if (meepleDisplayUI) meepleDisplayUI.showMeeple(x, y, position, meepleType, playerColor);
@@ -461,6 +462,7 @@ export function placeMeepleViaPortal(x, y, position, meepleType) {
 
     if (meepleType === 'Abbot')       { player.hasAbbot = false; }
     else if (meepleType === 'Large' || meepleType === 'Large-Farmer') { player.hasLargeMeeple = false; }
+    else if (meepleType === 'Mayor')  { player.hasMayor = false; } // ✨ NOUVEAU : Maire
 
     placedMeeples[meepleKey] = { type: meepleType, color: playerColor, playerId: multiplayer.playerId };
     if (undoManager) undoManager.markMeeplePlaced(x, y, position, meepleKey);
@@ -513,6 +515,7 @@ export function handlePrincessEject(meepleKey) {
             else if (meeple.type === 'Large' || meeple.type === 'Large-Farmer') player.hasLargeMeeple = true;
             else if (meeple.type === 'Builder') player.hasBuilder = true;
             else if (meeple.type === 'Pig') player.hasPig = true;
+            else if (meeple.type === 'Mayor') player.hasMayor = true; // ✨ NOUVEAU : Maire
             else if (player.meeples < 7) player.meeples++;
         }
         delete placedMeeples[meepleKey];
@@ -609,6 +612,12 @@ export function placerMeeple(x, y, position, meepleType) {
         if (player) player.hasPig = false;
         eventBus.emit('meeple-count-updated', { playerId: multiplayer.playerId });
     }
+    // ✨ NOUVEAU : Maire
+    if (meepleType === 'Mayor') {
+        const player = gameState.players.find(p => p.id === multiplayer.playerId);
+        if (player) player.hasMayor = false;
+        eventBus.emit('meeple-count-updated', { playerId: multiplayer.playerId });
+    }
 
     if (undoManager && (_isMyTurn() || isHost)) {
         undoManager.markMeeplePlaced(x, y, position, `${x},${y},${position}`);
@@ -620,8 +629,8 @@ export function placerMeeple(x, y, position, meepleType) {
 
 // ✅ FIX : garde contre la ré-installation. `initNetworkMeepleListeners` est appelée à
 // chaque démarrage de partie (GameStarter.postStartSetup), mais `eventBus` est un
-// singleton créé une seule fois dans home.js et jamais recréé au retour lobby. Sans
-// cette garde, chaque redémarrage de partie ajoutait un NOUVEAU listener sans jamais
+// singleton créé une seule fois dans home.js et jamais recréé au retour lobby. Sans cette
+// garde, chaque redémarrage de partie ajoutait un NOUVEAU listener sans jamais
 // retirer les précédents : après N parties, un événement réseau (ex: capture Tour)
 // déclenchait applyCaptureExecuted() N fois côté client qui le reçoit, dupliquant
 // l'entrée dans gameState.extraState.prisoners à chaque itération — uniquement visible côté
@@ -654,6 +663,7 @@ export function initNetworkMeepleListeners(eventBus) {
         if (player) {
             if (meepleType === 'Abbot')                                          { player.hasAbbot = false; }
             else if (meepleType === 'Large' || meepleType === 'Large-Farmer')    { player.hasLargeMeeple = false; }
+            else if (meepleType === 'Mayor')                                     { player.hasMayor = false; } // ✨ NOUVEAU : Maire
             else                                                                  { if (player.meeples > 0) player.meeples--; }
         }
 
@@ -688,6 +698,7 @@ export function initNetworkMeepleListeners(eventBus) {
                 else if (meeple.type === 'Large' || meeple.type === 'Large-Farmer') player.hasLargeMeeple = true;
                 else if (meeple.type === 'Builder')                                  player.hasBuilder = true;
                 else if (meeple.type === 'Pig')                                      player.hasPig = true;
+                else if (meeple.type === 'Mayor')                                    player.hasMayor = true; // ✨ NOUVEAU : Maire
                 else if (player.meeples < 7)                                         player.meeples++;
             }
             delete placedMeeples[meepleKey];

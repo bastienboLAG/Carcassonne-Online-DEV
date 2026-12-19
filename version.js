@@ -12,4 +12,4 @@
  * zzz=ajout mineur/correction de bug
  */
 
-export const APP_VERSION = '1.04.02.001';
+export const APP_VERSION = '1.05.01.001';

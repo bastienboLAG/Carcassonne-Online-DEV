@@ -305,8 +305,11 @@ export class ZoneMerger {
     _addShields(mergedZone, localZone, tilePosition) {
         if (localZone.features) {
             const features = Array.isArray(localZone.features) ? localZone.features : [localZone.features];
-            if (features.includes('shield')) {
-                mergedZone.shields++;
+            // ✨ NOUVEAU : une zone de tuile peut porter plusieurs blasons (["shield", "shield"]) —
+            // on compte les occurrences au lieu de tester la simple présence (qui n'en comptait qu'un).
+            const shieldCount = features.filter(f => f === 'shield').length;
+            if (shieldCount > 0) {
+                mergedZone.shields += shieldCount;
             }
             if (features.includes('cathedral')) {
                 mergedZone.hasCathedral = true;

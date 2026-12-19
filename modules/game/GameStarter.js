@@ -42,6 +42,7 @@ export class GameStarter {
         if (ext.largeMeeple)     { gameState.players.forEach(p => { p.hasLargeMeeple = true; }); }
         if (ext.tradersBuilders) { gameState.players.forEach(p => { p.hasBuilder     = true; }); }
         if (ext.pig)             { gameState.players.forEach(p => { p.hasPig         = true; }); }
+        if (ext.mayor)           { gameState.players.forEach(p => { p.hasMayor       = true; }); } // ✨ NOUVEAU : Maire
 
         // ✨ NOUVEAU — Extension Tour : stock de pièces selon le nombre de joueurs (hors spectateurs)
         // ✅ FIX : le quota est désormais mémorisé dans gameState.towerPiecesQuota (sérialisé) — il

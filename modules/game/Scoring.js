@@ -47,7 +47,8 @@ export class Scoring {
             }
 
             // Déterminer qui a la majorité
-            const owners = this._getZoneOwners(meeples);
+            // ✨ NOUVEAU : la zone est transmise (force du Maire = blasons de la ville)
+            const owners = this._getZoneOwners(meeples, mergedZone);
             console.log('  Propriétaires:', owners);
 
             // Calculer les points
@@ -133,17 +134,22 @@ export class Scoring {
 
     /**
      * Déterminer les joueurs qui ont la majorité de meeples
+     * ✨ NOUVEAU : `mergedZone` (optionnel) — nécessaire au poids du Maire (blasons de la ville).
      * @returns {Array} Liste des playerIds ayant la majorité
      */
-    _getZoneOwners(meeples) {
+    _getZoneOwners(meeples, mergedZone = null) {
         const counts = {};
         
         meeples.forEach(meeple => {
-            const weight = MeepleUtils.getMeepleWeight(meeple);
+            const weight = MeepleUtils.getMeepleWeight(meeple, mergedZone);
             counts[meeple.playerId] = (counts[meeple.playerId] || 0) + weight;
         });
 
         const maxCount = Math.max(...Object.values(counts));
+
+        // ✨ NOUVEAU : force maximale nulle (ex. un Maire seul dans une ville sans blason) →
+        // personne n'a la majorité, personne ne marque (les meeples retournent quand même en réserve).
+        if (maxCount <= 0) return [];
         
         // Retourner tous les joueurs avec le max (égalité possible)
         return Object.keys(counts).filter(playerId => counts[playerId] === maxCount);
@@ -168,7 +174,7 @@ export class Scoring {
             // Cathedral non fermée → 0 pts
             if (InnsRules.cityOpenPenalty(mergedZone, this.config)) return;
 
-            const owners = this._getZoneOwners(meeples);
+            const owners = this._getZoneOwners(meeples, mergedZone); // ✨ NOUVEAU : zone transmise
             const points = this._countUniqueTiles(mergedZone) + mergedZone.shields;
 
             owners.forEach(playerId => {
@@ -190,7 +196,7 @@ export class Scoring {
             // Inn non fermée → 0 pts
             if (InnsRules.roadOpenPenalty(mergedZone, this.config)) return;
 
-            const owners = this._getZoneOwners(meeples);
+            const owners = this._getZoneOwners(meeples, mergedZone); // ✨ NOUVEAU : zone transmise
             const points = this._countUniqueTiles(mergedZone);
 
             owners.forEach(playerId => {
@@ -244,7 +250,7 @@ export class Scoring {
             const adjacentClosedCities = this._countAdjacentClosedCities(mergedZone, closedCities);
             if (adjacentClosedCities === 0) return;
 
-            const owners = this._getZoneOwners(meeples);
+            const owners = this._getZoneOwners(meeples, mergedZone); // ✨ NOUVEAU : zone transmise
             // Le cochon du joueur sur ce champ lui donne 4 pts/ville au lieu de 3
             const pigOwner = pigZones.get(mergedZone.id) ?? null;
             

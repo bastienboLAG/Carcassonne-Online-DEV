@@ -147,7 +147,8 @@ function _updateRansomAvailability() {
 // ── Coches maîtres ─────────────────────────────────────────────────────────
 
 function _updateAllExtensionsMaster() {
-    const subMasters = ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon'];
+    // ✨ NOUVEAU : 'all-mayor' (Maire & Monastère)
+    const subMasters = ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon', 'all-mayor'];
     const master = _id('all-extensions');
     if (!master) return;
     // ✅ FIX : les sous-maîtres grisés (aucune règle possible, ex. Tour sans tuiles) sont ignorés —
@@ -223,9 +224,10 @@ function _onMasterChange(masterId) {
             applyGroup('all-dragon');       // Dragon/Princesse/Portail si tuiles actives
             _updateDragonAvailability();    // débloque Protection Fée si Dragon actif
             applyGroup('all-dragon');       // re-coche Protection Fée si maintenant dispo
+            applyGroup('all-mayor');        // ✨ NOUVEAU : Maire & Monastère (règles indépendantes des tuiles)
         } else {
             // Décocher : pas de dépendances à respecter, on décoche tout directement
-            ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon']
+            ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon', 'all-mayor']
                 .forEach(applyGroup);
             _updatePigAvailability();
             _updateMerchantsAvailability();
@@ -234,7 +236,7 @@ function _onMasterChange(masterId) {
             _updateDragonAvailability();
         }
 
-        ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon']
+        ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon', 'all-mayor']
             .forEach(id => _updateMasterCheckboxSafe(id));
         _updateAllExtensionsMaster();
         saveLobbyOptions();
@@ -330,6 +332,8 @@ const PRESET_MAP = {
     'tiles_tower':            'tiles-tower', // ✨ NOUVEAU
     'ext_tower':              'ext-tower',   // ✨ NOUVEAU
     'ext_ransom':             'ext-ransom',  // ✨ NOUVEAU — rançon (dépend de ext_tower)
+    'tiles_mayor':            'tiles-mayor', // ✨ NOUVEAU — Maire & Monastère (+12 tuiles)
+    'ext_mayor':              'ext-mayor',   // ✨ NOUVEAU — Maire
 };
 
 export function applyPreset(preset) {
@@ -390,6 +394,8 @@ export function saveLobbyOptions() {
         tiles_tower:              _checked('tiles-tower'), // ✨ NOUVEAU
         ext_tower:                _checked('ext-tower'),   // ✨ NOUVEAU
         ext_ransom:               _checked('ext-ransom'),  // ✨ NOUVEAU
+        tiles_mayor:              _checked('tiles-mayor'), // ✨ NOUVEAU
+        ext_mayor:                _checked('ext-mayor'),   // ✨ NOUVEAU
         unplaceable:              document.querySelector('input[name="unplaceable"]:checked')?.value ?? 'reshuffle',
     };
     localStorage.setItem(LS_KEY, JSON.stringify(state));
@@ -421,6 +427,8 @@ export function syncAllOptions() {
         'tiles-tower':           _checked('tiles-tower'), // ✨ NOUVEAU
         'ext-tower':             _checked('ext-tower'),   // ✨ NOUVEAU
         'ext-ransom':            _checked('ext-ransom'),  // ✨ NOUVEAU
+        'tiles-mayor':           _checked('tiles-mayor'), // ✨ NOUVEAU
+        'ext-mayor':             _checked('ext-mayor'),   // ✨ NOUVEAU
         'unplaceable':           document.querySelector('input[name="unplaceable"]:checked')?.value ?? 'reshuffle',
         'start':                 document.querySelector('input[name="start"]:checked')?.value ?? 'unique',
     };
@@ -531,7 +539,7 @@ function loadLobbyOptions() {
 }
 
 export function updateMasterCheckboxes() {
-    const MASTER_IDS = ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon', 'all-tiles'];
+    const MASTER_IDS = ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon', 'all-mayor', 'all-tiles'];
     MASTER_IDS.forEach(_updateMasterCheckboxSafe);
     _updateAllExtensionsMaster();
 }
@@ -545,6 +553,7 @@ function _updateTileCount() {
     if (_checked('tiles-traders-builders'))total += 24;
     if (_checked('tiles-dragon'))          total += 29;
     if (_checked('tiles-tower'))           total += 18; // ✨ NOUVEAU
+    if (_checked('tiles-mayor'))           total += 12; // ✨ NOUVEAU — Maire & Monastère (hors tuiles monastère, hors pioche)
     // Rivière : +12 si startType river (radio)
     const startVal = document.querySelector('input[name="start"]:checked')?.value;
     if (startVal === 'river') total += 12;
@@ -563,7 +572,7 @@ export function updateAllAvailability() {
 
 // ── Initialisation ─────────────────────────────────────────────────────────
 
-const MASTER_IDS = ['all-extensions', 'all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon', 'all-tiles'];
+const MASTER_IDS = ['all-extensions', 'all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon', 'all-mayor', 'all-tiles'];
 
 /**
  * @param {object} deps
@@ -625,13 +634,13 @@ export function initLobbyOptions({ getIsHost, getInLobby, multiplayer }) {
 
     // Sauvegarde auto à chaque changement
     document.querySelectorAll(
-        '#base-fields, #list-remaining, #use-test-deck, #enable-debug, #ext-abbot, #tiles-abbot, #ext-large-meeple, #ext-cathedrals, #ext-inns, #tiles-inns-cathedrals, #tiles-traders-builders, #ext-builder, #ext-merchants, #ext-pig, #tiles-dragon, #ext-dragon, #ext-princess, #ext-portal, #ext-fairy-protection, #ext-fairy-score-turn, #ext-fairy-score-zone, #tiles-tower, #ext-tower, #ext-ransom'
+        '#base-fields, #list-remaining, #use-test-deck, #enable-debug, #ext-abbot, #tiles-abbot, #ext-large-meeple, #ext-cathedrals, #ext-inns, #tiles-inns-cathedrals, #tiles-traders-builders, #ext-builder, #ext-merchants, #ext-pig, #tiles-dragon, #ext-dragon, #ext-princess, #ext-portal, #ext-fairy-protection, #ext-fairy-score-turn, #ext-fairy-score-zone, #tiles-tower, #ext-tower, #ext-ransom, #tiles-mayor, #ext-mayor'
     ).forEach(el => el.addEventListener('change', saveLobbyOptions));
     document.querySelectorAll('input[name="unplaceable"], input[name="start"]')
         .forEach(el => el.addEventListener('change', saveLobbyOptions));
 
     // Compteur de tuiles — mis à jour à chaque changement de tuile ou de départ
-    ['tiles-abbot', 'tiles-inns-cathedrals', 'tiles-traders-builders', 'tiles-dragon', 'tiles-tower'].forEach(id => {
+    ['tiles-abbot', 'tiles-inns-cathedrals', 'tiles-traders-builders', 'tiles-dragon', 'tiles-tower', 'tiles-mayor'].forEach(id => {
         _id(id)?.addEventListener('change', _updateTileCount);
     });
     document.querySelectorAll('input[name="start"]')

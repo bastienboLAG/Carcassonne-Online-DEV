@@ -771,7 +771,9 @@ export class ScorePanelUI {
         if (ext.abbot)       meeplesRow.appendChild(colored('Abbot', 'Abbot.png', player.hasAbbot ? 1 : 0));
         if (ext.largeMeeple) meeplesRow.appendChild(colored('Large', 'Large.png', player.hasLargeMeeple ? 1 : 0));
         // ✨ NOUVEAU : meeples des futures extensions (données via _getPieceExtras)
-        if (extras.mayor      !== undefined) meeplesRow.appendChild(colored('Mayor',      'Mayor.png',      extras.mayor,      'Maire'));
+        // ✨ NOUVEAU : Maire réel (drapeau joueur) quand l'extension est active ; sinon aperçu debug
+        if (ext.mayor)                         meeplesRow.appendChild(colored('Mayor',      'Mayor.png',      player.hasMayor ? 1 : 0, 'Maire'));
+        else if (extras.mayor !== undefined)   meeplesRow.appendChild(colored('Mayor',      'Mayor.png',      extras.mayor,      'Maire'));
         if (extras.wagon      !== undefined) meeplesRow.appendChild(colored('Wagon',      'Wagon.png',      extras.wagon,      'Chariot'));
         if (extras.shepherd   !== undefined) meeplesRow.appendChild(colored('Shepherd',   'Shepherd.png',   extras.shepherd,   'Berger'));
         if (extras.ringmaster !== undefined) meeplesRow.appendChild(colored('Ringmaster', 'Ringmaster.png', extras.ringmaster, 'Directeur de cirque'));

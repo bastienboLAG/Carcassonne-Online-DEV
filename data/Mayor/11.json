@@ -1,0 +1,50 @@
+{
+  "id": "11",
+  "quantity": 1,
+  "extension": "Mayor",
+  "image": "./assets/Mayor/C2/11.png",
+  "zones": [
+    {
+      "id": 1,
+      "type": "city",
+      "edges": ["west", "east"],
+      "features": ["shield"],
+      "meeplePosition": "14"
+    },
+    {
+      "id": 2,
+      "type": "field",
+      "edges": ["north-left"],
+      "features": {
+   	 "adjacentCities": [1]
+		  },
+      "meeplePosition": "2"
+    },
+    {
+      "id": 3,
+      "type": "road",
+      "edges": ["north", "south"],
+      "features": [],
+      "meeplePosition": "3"
+    },
+    {
+      "id": 4,
+      "type": "field",
+      "edges": ["north-right"],
+      "features": {
+   	 "adjacentCities": [1]
+		  },
+      "meeplePosition": "4"
+    },
+    {
+      "id": 5,
+      "type": "field",
+      "edges": ["south-left", "south-right"],
+      "features": {
+   	 "adjacentCities": [1]
+		  },
+      "meeplePosition": "24"
+    }
+  ]
+
+}

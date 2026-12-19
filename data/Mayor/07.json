@@ -1,0 +1,29 @@
+{
+  "id": "07",
+  "quantity": 1,
+  "extension": "Mayor",
+  "image": "./assets/Mayor/C2/07.png",
+  "zones": [
+    {
+      "id": 1,
+      "type": "field",
+      "edges": ["south-left", "west", "south-right", "north", "east"],
+      "features": [],
+      "meeplePosition": "19"
+    },
+    {
+      "id": 2,
+      "type": "garden",
+      "edges": [],
+      "features": [],
+      "meeplePosition": "2"
+    },
+    {
+      "id": 3,
+      "type": "road",
+      "edges": ["south"],
+      "features": [],
+      "meeplePosition": "23"
+    }
+  ]
+}

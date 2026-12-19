@@ -238,6 +238,7 @@ export class DragonRules {
             case 'Large-Farmer': player.hasLargeMeeple = true; break;
             case 'Builder':      player.hasBuilder     = true; break;
             case 'Pig':          player.hasPig         = true; break;
+            case 'Mayor':        player.hasMayor       = true; break; // ✨ NOUVEAU : Maire
             default:             if (player.meeples < 7) player.meeples++; break;
         }
     }
@@ -385,6 +386,7 @@ export class DragonRules {
         if (!currentPlayer) return targets;
         const hasMeeple = currentPlayer.meeples > 0;
         const hasAbbot  = currentPlayer.hasAbbot === true;
+        const hasMayor  = currentPlayer.hasMayor === true; // ✨ NOUVEAU : Maire (posable sur une ville via le portail)
 
         // Position actuelle du dragon (tuile interdite au portail)
         const dragonKey = this.gameState.dragonPos
@@ -427,13 +429,13 @@ export class DragonRules {
             // Filtrer selon le type de zone et les meeples disponibles :
             // - jardin → abbé uniquement
             // - abbaye → meeple normal OU abbé
-            // - ville/route/champs → meeple normal uniquement
+            // - ville/route/champs → meeple normal uniquement (✨ ville : ou Maire)
             if (zone.type === 'garden') {
                 if (!hasAbbot) continue;
             } else if (zone.type === 'abbey') {
                 if (!hasMeeple && !hasAbbot) continue;
             } else {
-                if (!hasMeeple) continue;
+                if (!hasMeeple && !(zone.type === 'city' && hasMayor)) continue;
             }
 
             targets.push({ x: tx, y: ty, zoneIndex: ti, position: rotatedPos, zoneType: zone.type, zoneId });

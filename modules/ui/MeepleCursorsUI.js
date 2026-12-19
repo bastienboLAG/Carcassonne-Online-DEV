@@ -114,8 +114,9 @@ export class MeepleCursorsUI {
         const hasLarge    = activePlayer?.hasLargeMeeple === true && this.config?.extensions?.largeMeeple;
         const hasBuilder  = activePlayer?.hasBuilder     === true && this.config?.extensions?.tradersBuilders;
         const hasPig      = activePlayer?.hasPig         === true && this.config?.extensions?.pig;
-        console.log('🔍 [CURSEURS] hasMeeples:', hasMeeples, '— hasAbbot:', hasAbbot, '— hasLarge:', hasLarge, '— hasBuilder:', hasBuilder, '— hasPig:', hasPig);
-        if (!hasMeeples && !hasAbbot && !hasLarge && !hasBuilder && !hasPig) {
+        const hasMayor    = activePlayer?.hasMayor       === true && this.config?.extensions?.mayor; // ✨ NOUVEAU : Maire
+        console.log('🔍 [CURSEURS] hasMeeples:', hasMeeples, '— hasAbbot:', hasAbbot, '— hasLarge:', hasLarge, '— hasBuilder:', hasBuilder, '— hasPig:', hasPig, '— hasMayor:', hasMayor);
+        if (!hasMeeples && !hasAbbot && !hasLarge && !hasBuilder && !hasPig && !hasMayor) {
             console.log('❌ Pas de meeples disponibles, pas d\'affichage de curseurs');
             return;
         }
@@ -154,8 +155,9 @@ export class MeepleCursorsUI {
             if (zoneType === 'garden' && !hasAbbot) return;
             if (zoneType === 'abbey'  && !hasMeeples && !hasAbbot && !hasLarge) return;
             // city/road : besoin d'au moins un meeple normal, grand ou bâtisseur
+            // ✨ NOUVEAU : le Maire suffit sur une ville (jamais sur une route)
             if (zoneType === 'city' || zoneType === 'road') {
-                if (!hasMeeples && !hasLarge && !hasBuilder) return;
+                if (!hasMeeples && !hasLarge && !hasBuilder && !(zoneType === 'city' && hasMayor)) return;
             }
             // field : besoin d'au moins un meeple normal, grand ou cochon
             // (le cochon seul est bloqué plus bas si la zone est vide)
@@ -205,14 +207,17 @@ export class MeepleCursorsUI {
                     } else {
                         // Zone vide : cochon/bâtisseur ne peuvent pas être posés seuls
                         // L'abbé peut être posé seul sur abbey
+                        // ✨ NOUVEAU : le Maire peut être posé seul sur une ville
                         const canPlaceAlone = hasMeeples || hasLarge ||
-                            ((zoneType === 'abbey' || zoneType === 'garden') && hasAbbot);
+                            ((zoneType === 'abbey' || zoneType === 'garden') && hasAbbot) ||
+                            (zoneType === 'city' && hasMayor);
                         if (!canPlaceAlone) return;
                     }
                 } else {
                     // Pas de zone fusionnée
                     const canPlaceAlone = hasMeeples || hasLarge ||
-                        (zoneType === 'abbey' && hasAbbot);
+                        (zoneType === 'abbey' && hasAbbot) ||
+                        (zoneType === 'city' && hasMayor); // ✨ NOUVEAU : Maire
                     if (!canPlaceAlone) return;
                 }
             }

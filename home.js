@@ -549,7 +549,8 @@ eventBus.on('meeple-count-updated', (data) => {
             hasAbbot:       player ? player.hasAbbot       : undefined,
             hasLargeMeeple: player ? player.hasLargeMeeple : undefined,
             hasBuilder:     player ? player.hasBuilder     : undefined,
-            hasPig:         player ? player.hasPig         : undefined
+            hasPig:         player ? player.hasPig         : undefined,
+            hasMayor:       player ? player.hasMayor       : undefined // ✨ NOUVEAU : Maire
         });
     }
     // Panel mobile mis à jour via ScorePanelUI
@@ -644,7 +645,8 @@ function _installHostLobbyOptionSync() {
 
     // Sync temps réel de toutes les options vers les invités
     // ✨ NOUVEAU : 'ext-ransom' ajouté (rançon, dépend de la capture par les tours)
-    ['base-fields', 'list-remaining', 'use-test-deck', 'enable-debug', 'ext-abbot', 'tiles-abbot', 'ext-large-meeple', 'ext-cathedrals', 'ext-inns', 'tiles-inns-cathedrals', 'tiles-traders-builders', 'ext-builder', 'ext-merchants', 'ext-pig', 'tiles-dragon', 'ext-dragon', 'ext-princess', 'ext-portal', 'ext-fairy-protection', 'ext-fairy-score-turn', 'ext-fairy-score-zone', 'tiles-tower', 'ext-tower', 'ext-ransom'].forEach(id => {
+    // ✨ NOUVEAU : 'tiles-mayor' et 'ext-mayor' (Maire & Monastère)
+    ['base-fields', 'list-remaining', 'use-test-deck', 'enable-debug', 'ext-abbot', 'tiles-abbot', 'ext-large-meeple', 'ext-cathedrals', 'ext-inns', 'tiles-inns-cathedrals', 'tiles-traders-builders', 'ext-builder', 'ext-merchants', 'ext-pig', 'tiles-dragon', 'ext-dragon', 'ext-princess', 'ext-portal', 'ext-fairy-protection', 'ext-fairy-score-turn', 'ext-fairy-score-zone', 'tiles-tower', 'ext-tower', 'ext-ransom', 'tiles-mayor', 'ext-mayor'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('change', (e) => {
             multiplayer.broadcast({ type: 'option-change', option: id, value: e.target.checked });
@@ -725,6 +727,8 @@ function _buildHostLobbyHandler() {
                 'tiles-tower':           document.getElementById('tiles-tower')?.checked           ?? false, // ✨ NOUVEAU
                 'ext-tower':             document.getElementById('ext-tower')?.checked             ?? false, // ✨ NOUVEAU
                 'ext-ransom':            document.getElementById('ext-ransom')?.checked            ?? false, // ✨ NOUVEAU — rançon
+                'tiles-mayor':           document.getElementById('tiles-mayor')?.checked           ?? false, // ✨ NOUVEAU — Maire & Monastère
+                'ext-mayor':             document.getElementById('ext-mayor')?.checked             ?? false, // ✨ NOUVEAU — Maire
                 'start':                 document.querySelector('input[name="start"]:checked')?.value ?? 'unique',
             };
             multiplayer.sendTo(from, { type: 'options-sync', options: currentOptions });
@@ -964,7 +968,8 @@ document.getElementById('start-game-btn').addEventListener('click', async () => 
             tower:           document.getElementById('ext-tower')?.checked               ?? false, // ✨ NOUVEAU
             // ✨ NOUVEAU : rançon (rachat de prisonnier). Sans elle, les prisonniers ne sont libérés que
             // par échange automatique (cf. TowerUI.setupPrisonerBuyback / executePrisonerBuybackHost).
-            ransom:          document.getElementById('ext-ransom')?.checked              ?? false
+            ransom:          document.getElementById('ext-ransom')?.checked              ?? false,
+            mayor:           document.getElementById('ext-mayor')?.checked               ?? false  // ✨ NOUVEAU : Maire
         },
         tileGroups: {
             base:  true,
@@ -973,6 +978,7 @@ document.getElementById('start-game-btn').addEventListener('click', async () => 
             traders_builders: document.getElementById('tiles-traders-builders')?.checked  ?? false,
             dragon:           document.getElementById('tiles-dragon')?.checked            ?? false,
             tower:            document.getElementById('tiles-tower')?.checked             ?? false, // ✨ NOUVEAU
+            mayor:            document.getElementById('tiles-mayor')?.checked             ?? false, // ✨ NOUVEAU : Maire & Monastère (12 tuiles)
             river: document.querySelector('input[name="start"]:checked')?.value === 'river'
         }
     };

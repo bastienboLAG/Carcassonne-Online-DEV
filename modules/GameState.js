@@ -256,6 +256,7 @@ export class GameState {
             hasLargeMeeple: false,
             hasBuilder:     false,
             hasPig:         false,
+            hasMayor:       false, // ✨ NOUVEAU : Maire (extension Maire & Monastère), défini au démarrage / à l'arrivée en cours de partie
             hasFairy:       false,
             towerPieces:    0, // ✨ NOUVEAU : défini au démarrage de partie (GameStarter) ou à l'arrivée en cours de partie (ReconnectionManager) d'après towerPiecesQuota
             goods: { cloth: 0, wheat: 0, wine: 0 },
@@ -350,6 +351,7 @@ export class GameState {
             hasLargeMeeple: p.hasLargeMeeple ?? false,
             hasBuilder:     p.hasBuilder     ?? false,
             hasPig:         p.hasPig         ?? false,
+            hasMayor:       p.hasMayor       ?? false, // ✨ NOUVEAU : Maire
             hasFairy:       p.hasFairy       ?? false,
             towerPieces:    p.towerPieces    ?? 0, // ✨ NOUVEAU
             goods:          p.goods          ?? { cloth: 0, wheat: 0, wine: 0 },

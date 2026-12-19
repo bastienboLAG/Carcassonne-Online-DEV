@@ -228,6 +228,19 @@
                         <span>Rançon (3 pts)</span>
                     </label>
                 </details>
+                <!-- ✨ NOUVEAU : Maire & Monastère. Les règles Chariot, Grange et Tuile monastère
+                     (« +1 tuile par joueur ») s'ajouteront ici au fil de leur implémentation ;
+                     la Grange dépendra de « Les champs » (base-fields), comme le Cochon. -->
+                <details>
+                    <summary>
+                        <strong>Maire &amp; Monastère</strong>
+                        <input type="checkbox" id="all-mayor" class="ext-master" title="Tout activer/désactiver">
+                    </summary>
+                    <label class="toggle-option">
+                        <input type="checkbox" id="ext-mayor" data-group="all-mayor">
+                        <span>Meeple Maire</span>
+                    </label>
+                </details>
             </div>
 
             <div class="config-section extensions-section">
@@ -257,6 +270,11 @@
                 <label class="toggle-option">
                     <input type="checkbox" id="tiles-tower" data-group="all-tiles">
                     <span>Tour (+18 tuiles)</span>
+                </label>
+                <!-- ✨ NOUVEAU : 12 tuiles dans la pioche (les tuiles monastère, une par joueur, n'y sont pas) -->
+                <label class="toggle-option">
+                    <input type="checkbox" id="tiles-mayor" data-group="all-tiles">
+                    <span>Maire &amp; Monastère (+12 tuiles)</span>
                 </label>
             </div>
 

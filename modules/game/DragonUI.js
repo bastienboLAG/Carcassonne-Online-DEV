@@ -61,7 +61,8 @@ export function broadcastDragonState(eatenKeys = []) {
         players: gs().players.map(p => ({
             id: p.id, meeples: p.meeples, hasAbbot: p.hasAbbot,
             hasLargeMeeple: p.hasLargeMeeple, hasBuilder: p.hasBuilder,
-            hasPig: p.hasPig, score: p.score
+            hasPig: p.hasPig, hasMayor: p.hasMayor, // ✨ NOUVEAU : Maire (rendu en réserve s'il est mangé)
+            score: p.score
         }))
     });
 }

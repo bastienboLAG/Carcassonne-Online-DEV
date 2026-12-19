@@ -1138,6 +1138,7 @@ const _MEEPLE_LABELS = {
     Large: 'grand meeple',
     'Large-Farmer': 'grand meeple',
     Abbot: 'abbé',
+    Mayor: 'maire', // ✨ NOUVEAU : Maire (extension Maire & Monastère)
 };
 function _meepleLabel(type) {
     return _MEEPLE_LABELS[type] ?? type;
@@ -1518,6 +1519,7 @@ function _returnCapturedMeeple(player, type) {
         case 'Large-Farmer': player.hasLargeMeeple = true; break;
         case 'Builder':      player.hasBuilder     = true; break;
         case 'Pig':          player.hasPig         = true; break;
+        case 'Mayor':        player.hasMayor       = true; break; // ✨ NOUVEAU : Maire
         default:             if (player.meeples < 7) player.meeples++; break;
     }
 }

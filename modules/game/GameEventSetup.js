@@ -202,6 +202,10 @@ export class GameEventSetup {
                             } else if (meeple.type === 'Builder') {
                                 const p = gameState.players.find(pl => pl.id === meeple.playerId);
                                 if (p) { p.hasBuilder = true; eventBus.emit('meeple-count-updated', { playerId: meeple.playerId }); }
+                            } else if (meeple.type === 'Mayor') {
+                                // ✨ NOUVEAU : le Maire retourne à son propriétaire (drapeau, pas le compteur de meeples)
+                                const p = gameState.players.find(pl => pl.id === meeple.playerId);
+                                if (p) { p.hasMayor = true; eventBus.emit('meeple-count-updated', { playerId: meeple.playerId }); }
                             } else {
                                 d.incrementPlayerMeeples(meeple.playerId);
                             }
@@ -419,6 +423,7 @@ export class GameEventSetup {
                 playerMeeples:  gameState.players.map(p => ({
                     id: p.id, meeples: p.meeples, hasAbbot: p.hasAbbot,
                     hasLargeMeeple: p.hasLargeMeeple, hasBuilder: p.hasBuilder, hasPig: p.hasPig,
+                    hasMayor: p.hasMayor, // ✨ NOUVEAU : Maire
                     towerPieces: p.towerPieces, // ✨ NOUVEAU
                     // ✅ FIX : rachat de prisonnier — transmettre aux invités le score et le
                     // détail "Rachats" DÉJÀ restaurés par undoManager.undo() ci-dessus (même

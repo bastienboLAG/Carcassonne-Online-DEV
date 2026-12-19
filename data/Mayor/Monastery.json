@@ -1,0 +1,15 @@
+{
+  "id": "Monastery",
+  "quantity": 1,
+  "extension": "Mayor",
+  "image": "./assets/Mayor/C2/Monastery.png",
+  "zones": [
+    {
+      "id": 1,
+      "type": "abbey",
+      "edges": [],
+      "features": [],
+      "meeplePosition": "13"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 - État de jeu : `GameState` (joueurs, dragon, fée, `extraState`), `placedMeeples` (map `"x,y,position"` → meeple),
   zones fusionnées dans `ZoneRegistry` via `ZoneMerger`.
 - Extensions : Abbé, Grand Meeple, Auberges & Cathédrales, Marchands & Bâtisseurs (+Cochon), Princesse & Dragon
-  (+Portail, Fée), Tour, Rivière.
+  (+Portail, Fée), Tour, Rivière, Maire & Monastère (Maire livré ; Chariot, Grange et tuile monastère à venir).
 
 ## Racine
 
@@ -36,7 +36,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 | `GameState.js` | État partagé : joueurs, dragon, fée, `extraState`, `_pending*` transitoires, `remapPlayerId` |
 | `LobbyOptions.js` | Cases du lobby, presets, coches maîtres, dépendances entre options, `localStorage` |
 | `MeepleConfig.js` | Tailles des pions/jetons/tuile bonus par contexte d'affichage (`getMeepleSize`) |
-| `MeepleUtils.js` | Poids de majorité d'un meeple (Grand = 2, Bâtisseur/Cochon = 0) |
+| `MeepleUtils.js` | Poids de majorité d'un meeple, selon sa zone (Grand = 2, Maire = blasons de la ville, Bâtisseur/Cochon = 0) |
 
 ## `modules/core/` — infrastructure
 
@@ -107,10 +107,12 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 
 ## `data/` et assets
 
-- `data/{Abbot,Base,Dragon,Inns_Cathedrals,River,Tower,Traders_Builders}/NN.json` : une tuile par fichier
+- `data/{Abbot,Base,Dragon,Inns_Cathedrals,Mayor,River,Tower,Traders_Builders}/NN.json` : une tuile par fichier
   (`id`, `quantity`, `extension`, `image`, `zones[{id,type,edges,features,meeplePosition}]`).
-  `meeplePosition` ∈ 1-25 (grille 5×5). `features` : `shield`, `inn`, `cathedral`, `cloth|wheat|wine`, `princess`,
-  ou `{adjacentCities:[ids locaux]}` pour les champs. Id de tuile en jeu = `{extension en minuscules}-{id}`.
+  `meeplePosition` ∈ 1-25 (grille 5×5). `features` : `shield` (répétable : `["shield","shield"]` = 2 blasons),
+  `inn`, `cathedral`, `cloth|wheat|wine`, `princess`, ou `{adjacentCities:[ids locaux]}` pour les champs.
+  Id de tuile en jeu = `{extension en minuscules}-{id}`. `data/Mayor/Monastery.json` (tuile joker, zone `abbey`) n'est
+  pas dans la pioche : elle n'est chargée par aucun groupe de `Deck.loadAllTiles`.
 - `data/Presets/NN.json` : presets du lobby (clés mappées dans `LobbyOptions.PRESET_MAP`).
 - `assets/` : images des tuiles (`assets/{Groupe}/C2/`), des pions (`assets/Meeples/{Couleur}/`, dont
   `Mayor|Wagon|Shepherd|Ringmaster|Barn.png`), des pions neutres (`assets/Meeples/Bridge.png`) et des jetons/tuile
@@ -128,6 +130,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 7. **Clé de pion spéciale `"tower-lock:x,y"`** (garde de tour, absent de `placedMeeples`) à gérer partout où une clé de pion est lue. → DN §7
 8. **Nouvelle extension** : suivre la check-list. → DN §8
 9. **Nouvelle pièce affichée dans le panneau joueur** : la ranger dans la bonne des 4 rangées de `ScorePanelUI._buildMeeplesDisplay`. → DN §10
+10. **Nouveau type de meeple (drapeau joueur `hasXxx`)** : parcourir la chaîne complète d'init, pose, retours en réserve, diffusion, undo et affichage. → DN §9 (Maire)
 
 ## Symptôme → fichiers
 
@@ -153,6 +156,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 | Échange / rachat de prisonniers | `TowerUI.js`, `ScorePanelUI.js`, `style.css`, DN §6 |
 | Interaction Dragon/Fée ↔ garde de tour | DN §7 |
 | Bâtisseur / Cochon / Marchandises | `rules/BuilderRules.js`, `MeepleUtils.js` |
+| Maire (force, pose, retour en réserve) | `MeepleUtils.js`, `Scoring.js`, `MeeplePlacement.js`, `MeepleCursorsUI.js`, `MeepleSelectorUI.js`, DN §9 |
 | Abbé / jardin | `rules/AbbeRules.js`, `MeepleActionsUI.js` (`handleAbbeRecall`) |
 | Auberges / Cathédrales / Grand meeple | `rules/InnsRules.js` |
 | Spectateurs : 7ᵉ joueur, partie complète, liste du lobby, carte Spectateurs | `home.js` (handler lobby hôte), `ReconnectionManager.js` (`game-in-progress`, CAS 1/2), `LobbyJoin.js`, `LobbyUI.js`, `ScorePanelUI.js`, DN §2 et §10 |

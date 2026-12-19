@@ -64,6 +64,7 @@ export class UndoManager {
                 hasLargeMeeple: p.hasLargeMeeple,
                 hasBuilder: p.hasBuilder,
                 hasPig:     p.hasPig,
+                hasMayor:   p.hasMayor, // ✨ NOUVEAU : Maire
                 towerPieces: p.towerPieces, // ✨ NOUVEAU
                 // ✅ FIX : rachat de prisonnier — le score (payé par l'acheteur, encaissé par le
                 // capturant) est la seule mutation de score qui se produit DANS la fenêtre
@@ -131,6 +132,7 @@ export class UndoManager {
                 hasLargeMeeple: p.hasLargeMeeple,
                 hasBuilder: p.hasBuilder,
                 hasPig:     p.hasPig,
+                hasMayor:   p.hasMayor, // ✨ NOUVEAU : Maire
                 towerPieces: p.towerPieces, // ✨ NOUVEAU
                 // ✅ FIX : voir saveTurnStart — même raison (rachat de prisonnier annulable)
                 score: p.score,
@@ -185,7 +187,7 @@ export class UndoManager {
             playerMeeples: this.gameState.players.map(p => ({
                 id: p.id, meeples: p.meeples, hasAbbot: p.hasAbbot,
                 hasLargeMeeple: p.hasLargeMeeple, hasBuilder: p.hasBuilder,
-                hasPig: p.hasPig, hasFairy: p.hasFairy,
+                hasPig: p.hasPig, hasMayor: p.hasMayor, hasFairy: p.hasFairy, // ✨ NOUVEAU : hasMayor
                 towerPieces: p.towerPieces, // ✨ NOUVEAU
                 // ✅ FIX : voir saveTurnStart — même raison (rachat de prisonnier annulable)
                 score: p.score,
@@ -441,6 +443,7 @@ export class UndoManager {
                 if (saved.hasLargeMeeple !== undefined) player.hasLargeMeeple = saved.hasLargeMeeple;
                 if (saved.hasBuilder     !== undefined) player.hasBuilder     = saved.hasBuilder;
                 if (saved.hasPig         !== undefined) player.hasPig         = saved.hasPig;
+                if (saved.hasMayor       !== undefined) player.hasMayor       = saved.hasMayor; // ✨ NOUVEAU : Maire
                 if (saved.towerPieces    !== undefined) player.towerPieces    = saved.towerPieces; // ✨ NOUVEAU
                 // ✅ FIX : rachat de prisonnier — restaurer le score et le détail "Rachats"
                 // (payé par l'acheteur, encaissé par le capturant) exactement comme n'importe
@@ -724,6 +727,7 @@ export class UndoManager {
                     player.hasLargeMeeple = saved.hasLargeMeeple;
                     player.hasBuilder     = saved.hasBuilder;
                     player.hasPig         = saved.hasPig;
+                    if (saved.hasMayor    !== undefined) player.hasMayor    = saved.hasMayor;    // ✨ NOUVEAU : Maire
                     if (saved.towerPieces !== undefined) player.towerPieces = saved.towerPieces; // ✨ NOUVEAU
                     // ✅ FIX : rachat de prisonnier — voir UndoManager.restoreSnapshot, même
                     // raison, côté invité cette fois (état reçu de l'hôte via postUndoState).

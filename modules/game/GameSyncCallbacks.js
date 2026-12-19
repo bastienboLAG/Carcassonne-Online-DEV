@@ -124,7 +124,7 @@ export class GameSyncCallbacks {
                 this.eventBus.emit('meeple-placed-own', { x, y, position, meepleType });
         };
 
-        gs.onMeepleCountUpdate = (playerId, meeples, hasAbbot, hasLargeMeeple, hasBuilder, hasPig) => {
+        gs.onMeepleCountUpdate = (playerId, meeples, hasAbbot, hasLargeMeeple, hasBuilder, hasPig, hasMayor) => {
             const player = this.gameState.players.find(p => p.id === playerId);
             if (player) {
                 player.meeples = meeples;
@@ -132,6 +132,7 @@ export class GameSyncCallbacks {
                 if (hasLargeMeeple !== undefined) player.hasLargeMeeple = hasLargeMeeple;
                 if (hasBuilder     !== undefined) player.hasBuilder     = hasBuilder;
                 if (hasPig         !== undefined) player.hasPig         = hasPig;
+                if (hasMayor       !== undefined) player.hasMayor       = hasMayor; // ✨ NOUVEAU : Maire
                 this.eventBus.emit('meeple-count-updated', { playerId, meeples });
             }
         };
@@ -165,6 +166,7 @@ export class GameSyncCallbacks {
                 else if (meeple.type === 'Large' || meeple.type === 'Large-Farmer') p.hasLargeMeeple = true;
                 else if (meeple.type === 'Builder')                                  p.hasBuilder     = true;
                 else if (meeple.type === 'Pig')                                      p.hasPig         = true;
+                else if (meeple.type === 'Mayor')                                    p.hasMayor       = true; // ✨ NOUVEAU : Maire
                 else if (p.meeples < 7)                                              p.meeples++;
                 this.eventBus.emit('meeple-count-updated', { playerId: meeple.playerId });
                 delete pm[key];
@@ -325,6 +327,7 @@ export class GameSyncCallbacks {
                 playerMeeples:  this.gameState.players.map(p => ({
                     id: p.id, meeples: p.meeples, hasAbbot: p.hasAbbot,
                     hasLargeMeeple: p.hasLargeMeeple, hasBuilder: p.hasBuilder, hasPig: p.hasPig,
+                    hasMayor: p.hasMayor, // ✨ NOUVEAU : Maire
                     towerPieces: p.towerPieces, // ✨ NOUVEAU
                     // ✅ FIX : rachat de prisonnier — même raison que turnBuybackUsed juste en
                     // dessous : transmettre à l'invité le score et le détail "Rachats" déjà
@@ -360,16 +363,17 @@ export class GameSyncCallbacks {
             const playerColor = player.color.charAt(0).toUpperCase() + player.color.slice(1);
             const key = `${x},${y},${position}`; const pm = this.getPlacedMeeples();
             pm[key] = { type: meepleType, color: playerColor, playerId: fromPlayerId };
-            if (!['Abbot','Large','Large-Farmer','Builder','Pig'].includes(meepleType)) { if (player.meeples > 0) player.meeples--; }
+            if (!['Abbot','Large','Large-Farmer','Builder','Pig','Mayor'].includes(meepleType)) { if (player.meeples > 0) player.meeples--; }
             else if (meepleType === 'Abbot')                                          { player.hasAbbot       = false; }
             else if (meepleType === 'Large' || meepleType === 'Large-Farmer')         { player.hasLargeMeeple = false; }
             else if (meepleType === 'Builder')                                         { player.hasBuilder     = false; }
             else if (meepleType === 'Pig')                                             { player.hasPig         = false; }
+            else if (meepleType === 'Mayor')                                           { player.hasMayor       = false; } // ✨ NOUVEAU : Maire
             if (this.undoManager) this.undoManager.markMeeplePlaced(x, y, position, key);
             this.eventBus.emit('meeple-count-updated', { playerId: fromPlayerId });
             if (this.meepleDisplayUI) this.meepleDisplayUI.showMeeple(x, y, position, meepleType, playerColor);
             gs.multiplayer.broadcast({ type: 'meeple-placed', x, y, position, meepleType, color: playerColor, playerId: fromPlayerId });
-            gs.multiplayer.broadcast({ type: 'meeple-count-update', playerId: fromPlayerId, meeples: player.meeples, hasAbbot: player.hasAbbot, hasLargeMeeple: player.hasLargeMeeple, hasBuilder: player.hasBuilder, hasPig: player.hasPig });
+            gs.multiplayer.broadcast({ type: 'meeple-count-update', playerId: fromPlayerId, meeples: player.meeples, hasAbbot: player.hasAbbot, hasLargeMeeple: player.hasLargeMeeple, hasBuilder: player.hasBuilder, hasPig: player.hasPig, hasMayor: player.hasMayor });
         };
 
         gs.onTurnEndRequest = (playerId, nextPlayerIndex, gameStateData, isBonusTurnRequest, pendingAbbeData = null) => {
@@ -408,6 +412,7 @@ export class GameSyncCallbacks {
                         else if (meeple.type === 'Large' || meeple.type === 'Large-Farmer') p.hasLargeMeeple = true;
                         else if (meeple.type === 'Builder')                                  p.hasBuilder     = true;
                         else if (meeple.type === 'Pig')                                      p.hasPig         = true;
+                        else if (meeple.type === 'Mayor')                                    p.hasMayor       = true; // ✨ NOUVEAU : Maire
                         else if (p.meeples < 7)                                              p.meeples++;
                         document.querySelectorAll(`.meeple[data-key="${key}"]`).forEach(el => el.remove());
                         delete pm[key];
@@ -520,6 +525,7 @@ export class GameSyncCallbacks {
                 pm[pKey] = { type: meepleType, color: pColor, playerId: fromId };
                 if (meepleType === 'Abbot')                                          pPlayer.hasAbbot       = false;
                 else if (meepleType === 'Large' || meepleType === 'Large-Farmer')   pPlayer.hasLargeMeeple = false;
+                else if (meepleType === 'Mayor')                                     pPlayer.hasMayor       = false; // ✨ NOUVEAU : Maire
                 else if (pPlayer.meeples > 0)                                        pPlayer.meeples--;
                 if (this.undoManager) this.undoManager.markMeeplePlaced(x, y, position, pKey);
                 this.gameState._pendingPortalTile = null;

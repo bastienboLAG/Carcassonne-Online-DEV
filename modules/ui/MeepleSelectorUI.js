@@ -56,6 +56,7 @@ export class MeepleSelectorUI {
         const hasLarge   = player?.hasLargeMeeple === true && this.config?.extensions?.largeMeeple;
         const hasBuilder = player?.hasBuilder === true && this.config?.extensions?.tradersBuilders;
         const hasPig     = player?.hasPig     === true && this.config?.extensions?.pig;
+        const hasMayor   = player?.hasMayor   === true && this.config?.extensions?.mayor; // ✨ NOUVEAU : Maire
 
         if (zoneType === 'field') {
             // Vérifier si le joueur a déjà un meeple dans ce field
@@ -121,6 +122,10 @@ export class MeepleSelectorUI {
                         if (hasLarge) {
                             meepleTypes.push({ type: 'Large', image: `./assets/Meeples/${this.getPlayerColor()}/Large.png` });
                         }
+                        // ✨ NOUVEAU : Maire, uniquement sur une ville libre
+                        if (hasMayor && zoneType === 'city') {
+                            meepleTypes.push({ type: 'Mayor', image: `./assets/Meeples/${this.getPlayerColor()}/Mayor.png` });
+                        }
                     }
                 }
             } else {
@@ -130,6 +135,9 @@ export class MeepleSelectorUI {
                 }
                 if (hasLarge) {
                     meepleTypes.push({ type: 'Large', image: `./assets/Meeples/${this.getPlayerColor()}/Large.png` });
+                }
+                if (hasMayor && zoneType === 'city') { // ✨ NOUVEAU : Maire
+                    meepleTypes.push({ type: 'Mayor', image: `./assets/Meeples/${this.getPlayerColor()}/Mayor.png` });
                 }
             }
         } else if (zoneType === 'garden') {
@@ -287,6 +295,10 @@ export class MeepleSelectorUI {
         if (player.hasAbbot && this.config?.extensions?.abbot && (zoneType === 'abbey' || zoneType === 'garden')) {
             meepleTypes.push({ type: 'Abbot', image: `./assets/Meeples/${colorCap}/Abbot.png` });
         }
+        // ✨ NOUVEAU : Maire uniquement sur une ville
+        if (player.hasMayor && this.config?.extensions?.mayor && zoneType === 'city') {
+            meepleTypes.push({ type: 'Mayor', image: `./assets/Meeples/${colorCap}/Mayor.png` });
+        }
         // Bâtisseur et Cochon interdits via portail
 
         if (meepleTypes.length === 0) return;
@@ -299,8 +311,8 @@ export class MeepleSelectorUI {
             const option = document.createElement('div');
             option.style.cssText = 'cursor:pointer;padding:4px;border-radius:5px;';
             const img = document.createElement('img');
-            const cfg = { Normal: 0.44, Farmer: 0.44, Large: 0.44, 'Large-Farmer': 0.44, Abbot: 0.44 };
-            const sizes = { Normal: [69,70], Farmer: [70,69], Large: [79,80], 'Large-Farmer': [80,79], Abbot: [62,80] };
+            const cfg = { Normal: 0.44, Farmer: 0.44, Large: 0.44, 'Large-Farmer': 0.44, Abbot: 0.44, Mayor: 0.44 };
+            const sizes = { Normal: [69,70], Farmer: [70,69], Large: [79,80], 'Large-Farmer': [80,79], Abbot: [62,80], Mayor: [79,80] };
             const s = cfg[type] ?? 0.44;
             const [w, h] = sizes[type] ?? [69, 70];
             img.src = image;

@@ -42,6 +42,7 @@ export class MeeplePlacement {
         const isLarge   = meepleType === 'Large' || meepleType === 'Large-Farmer';
         const isBuilder = meepleType === 'Builder';
         const isPig     = meepleType === 'Pig';
+        const isMayor   = meepleType === 'Mayor'; // ✨ NOUVEAU : Maire (extension Maire & Monastère)
         if (isAbbot && !player.hasAbbot) {
             console.log('❌ Abbé non disponible');
             return false;
@@ -58,7 +59,11 @@ export class MeeplePlacement {
             console.log('❌ Cochon non disponible');
             return false;
         }
-        if (!isAbbot && !isLarge && !isBuilder && !isPig && player.meeples <= 0) {
+        if (isMayor && !player.hasMayor) {
+            console.log('❌ Maire non disponible');
+            return false;
+        }
+        if (!isAbbot && !isLarge && !isBuilder && !isPig && !isMayor && player.meeples <= 0) {
             console.log('❌ Plus de meeples disponibles');
             return false;
         }
@@ -70,6 +75,13 @@ export class MeeplePlacement {
                 const meeplesInZone = this.zoneMerger.getZoneMeeples(mergedZone, this.placedMeeples);
                 // Les bâtisseurs ne bloquent pas la zone pour les autres meeples
                 const blockingMeeples = meeplesInZone.filter(m => m.type !== 'Builder');
+
+                // ✨ NOUVEAU : le Maire ne se pose que sur une ville ; ensuite la zone doit être libre
+                // (même règle d'occupation qu'un meeple normal, branche « else » ci-dessous)
+                if (isMayor && mergedZone.type !== 'city') {
+                    console.log('❌ Maire uniquement sur une ville');
+                    return false;
+                }
 
                 if (isBuilder) {
                     // Le bâtisseur nécessite : zone city/road + meeple normal/grand du joueur dans la zone
@@ -110,6 +122,10 @@ export class MeeplePlacement {
             } else if (isBuilder) {
                 // Pas de zone fusionnée → zone non connectée → pas de meeple du joueur possible
                 console.log('❌ Bâtisseur : aucune zone fusionnée trouvée');
+                return false;
+            } else if (isMayor) {
+                // ✨ NOUVEAU : sans zone fusionnée connue, impossible de vérifier que c'est une ville
+                console.log('❌ Maire : aucune zone fusionnée trouvée');
                 return false;
             }
         }
@@ -158,6 +174,8 @@ export class MeeplePlacement {
             // Bâtisseur géré via hasBuilder dans home.js
         } else if (meepleType === 'Pig') {
             // Cochon géré via hasPig dans home.js
+        } else if (meepleType === 'Mayor') {
+            // ✨ NOUVEAU : Maire géré via hasMayor (MeepleActionsUI.placerMeeple)
         } else {
             this.decrementMeeples(playerId);
         }

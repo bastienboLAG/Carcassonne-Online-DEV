@@ -13,6 +13,7 @@ export const DRAGON_EDIBLE_MEEPLES = new Set([
     'Abbot',
     'Builder',
     'Pig',
+    'Mayor', // ✨ NOUVEAU : Maire (extension Maire & Monastère)
 ]);
 
 export const FAIRY_ATTACHABLE_MEEPLES = new Set([
@@ -21,6 +22,7 @@ export const FAIRY_ATTACHABLE_MEEPLES = new Set([
     'Large',
     'Large-Farmer',
     'Abbot',
+    'Mayor', // ✨ NOUVEAU : Maire
 ]);
 
 /**

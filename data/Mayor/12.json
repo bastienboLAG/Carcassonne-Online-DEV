@@ -1,0 +1,38 @@
+{
+  "id": "12",
+  "quantity": 1,
+  "extension": "Mayor",
+  "image": "./assets/Mayor/C2/12.png",
+  "zones": [
+    {
+      "id": 1,
+      "type": "field",
+      "edges": ["north-left", "west-top"],
+      "features": [],
+      "meeplePosition": "1"
+    },
+    {
+      "id": 2,
+      "type": "road",
+      "edges": ["north", "south", "west"],
+      "features": [],
+      "meeplePosition": "12"
+    },
+    {
+      "id": 3,
+      "type": "field",
+      "edges": ["north-right", "east", "south-right"],
+      "features": [],
+      "meeplePosition": "20"
+    },
+    {
+      "id": 4,
+      "type": "field",
+      "edges": ["west-bottom", "south-left"],
+      "features": [],
+      "meeplePosition": "22"
+    }
+  ]
+
+}
+

@@ -22,11 +22,13 @@
   "ext_fairy_score_zone": true,
   "ext_tower" : true,
   "ext_ransom": true,
+  "ext_mayor": true,
 
 
   "abbot_tiles": true,
   "inns_cathedrals_tiles": true,
   "traders_builders_tiles": true,
   "tiles_dragon": true,
-  "tiles_tower" : true
+  "tiles_tower" : true,
+  "tiles_mayor": true
 }

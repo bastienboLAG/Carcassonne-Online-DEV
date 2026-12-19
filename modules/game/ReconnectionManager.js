@@ -903,6 +903,7 @@ export class ReconnectionManager {
                         if (gameConfig.extensions?.largeMeeple)     newP.hasLargeMeeple = true;
                         if (gameConfig.extensions?.tradersBuilders) newP.hasBuilder     = true;
                         if (gameConfig.extensions?.pig)             newP.hasPig         = true;
+                        if (gameConfig.extensions?.mayor)           newP.hasMayor       = true; // ✨ NOUVEAU : Maire
                         // ✅ FIX : un joueur qui rejoint EN COURS de partie arrivait avec 0 pièce de tour.
                         // Il reçoit le quota FIGÉ au lancement (gameState.towerPiecesQuota), identique à
                         // celui des joueurs d'origine. Posé AVANT sendFullStateTo ci-dessous pour que le
@@ -1022,6 +1023,7 @@ export class ReconnectionManager {
                                 if (gameConfig.extensions?.largeMeeple)     newP.hasLargeMeeple = true;
                                 if (gameConfig.extensions?.tradersBuilders) newP.hasBuilder     = true;
                                 if (gameConfig.extensions?.pig)             newP.hasPig         = true;
+                                if (gameConfig.extensions?.mayor)           newP.hasMayor       = true; // ✨ NOUVEAU : Maire
                                 // ✅ FIX : même règle que le CAS 1 côté hôte — le quota figé
                                 // (gameState.towerPiecesQuota, reçu via game-start / full-state-sync /
                                 // turn-ended) est identique chez tous les clients, donc le nouvel arrivant

@@ -272,6 +272,11 @@ export class ModalUI {
                 { label: 'Capture par les tours', active: !!ext.tower },
                 { label: `Rançon (${PRISONER_BUYBACK_COST} pts)`, active: !!ext.ransom },
             ]},
+            // ✨ NOUVEAU : Maire & Monastère — les règles Chariot, Grange et tuile monastère
+            // (« +1 tuile par joueur ») s'ajouteront ici au fil de leur implémentation.
+            { title: 'Maire & Monastère', rules: [
+                { label: 'Maire', active: !!ext.mayor },
+            ]},
         ];
         extensionBlocks.forEach(block => {
             extensionsSection.appendChild(this._createExtensionBlock(block.title, block.rules, block.forceActive ?? null));
@@ -303,6 +308,10 @@ export class ModalUI {
             // ✨ NOUVEAU : total des tuiles Tour (cohérent avec le compteur du lobby : +18)
             if (config.tileGroups?.tower) {
                 list.push('Tour : +18 tuiles');
+            }
+            // ✨ NOUVEAU : Maire & Monastère (+12 ; les tuiles monastère ne sont pas dans la pioche)
+            if (config.tileGroups?.mayor) {
+                list.push('Maire & Monastère : +12 tuiles');
             }
             return list;
         })());

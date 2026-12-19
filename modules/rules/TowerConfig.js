@@ -18,14 +18,15 @@ export const TOWER_PIECES_BY_PLAYER_COUNT = {
     6: 5,
 };
 
-// Meeple normal, grand meeple, abbé — pas de bâtisseur/cochon (spéciaux) ni de structures.
-// Maire, Chariot, Directeur de cirque à ajouter ici dès qu'ils seront implémentés dans le jeu.
+// Meeple normal, grand meeple, abbé, maire — pas de bâtisseur/cochon (spéciaux) ni de structures.
+// Chariot, Directeur de cirque à ajouter ici dès qu'ils seront implémentés dans le jeu.
 export const TOWER_CAPTURABLE_MEEPLES = new Set([
     'Normal',
     'Farmer',
     'Large',
     'Large-Farmer',
     'Abbot',
+    'Mayor', // ✨ NOUVEAU : Maire (extension Maire & Monastère)
 ]);
 
 // Réservé pour le verrouillage (non utilisé dans cette passe) :

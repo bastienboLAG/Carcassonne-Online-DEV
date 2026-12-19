@@ -1,0 +1,15 @@
+{
+  "id": "03",
+  "quantity": 1,
+  "extension": "Mayor",
+  "image": "./assets/Mayor/C2/03.png",
+  "zones": [
+    {
+      "id": 1,
+      "type": "city",
+      "edges": ["north", "east", "south", "west"],
+      "features": ["shield", "shield"],
+      "meeplePosition": "13"
+    }
+  ]
+}

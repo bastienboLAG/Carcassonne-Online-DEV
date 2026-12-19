@@ -292,6 +292,7 @@ export class TurnManager {
                     local.hasLargeMeeple = pData.hasLargeMeeple ?? local.hasLargeMeeple;
                     local.hasBuilder     = pData.hasBuilder     ?? local.hasBuilder;
                     local.hasPig         = pData.hasPig         ?? local.hasPig;
+                    local.hasMayor       = pData.hasMayor       ?? local.hasMayor; // ✨ NOUVEAU : Maire
                     local.score          = pData.score          ?? local.score;
                 });
             }
