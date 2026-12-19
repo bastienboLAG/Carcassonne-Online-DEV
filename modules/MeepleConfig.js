@@ -118,7 +118,7 @@ export const MEEPLE_CONFIG = {
     // 'selector' sont des valeurs provisoires à ajuster quand l'extension sera réellement branchée.
     'Mayor': {
         w: 79, h: 80,
-        plate:       0.92,
+        plate:       0.8,
         panel:       0.35,
         panelMobile: 0.28,
         selector:    0.44,
