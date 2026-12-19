@@ -396,7 +396,8 @@ export class GameSyncCallbacks {
                 const { scoringResults, meeplesToReturn, goodsResults } = this.scoring.scoreClosedZones(this.getPlacedMeeples(), playerId, this.gameState, newlyClosed);
                 const fairyKeySnap    = this.gameState.fairyState?.meepleKey ?? null;
                 const fairyOwnerSnap  = this.gameState.fairyState?.ownerId   ?? null;
-                if (scoringResults.length > 0 || goodsResults.length > 0) {
+                // ✅ FIX : un Maire seul dans une ville sans blason ne fait marquer personne (scoringResults vide) mais doit quand même retourner en réserve : on teste aussi meeplesToReturn
+                if (scoringResults.length > 0 || goodsResults.length > 0 || meeplesToReturn.length > 0) {
                     const pm = this.getPlacedMeeples();
                     scoringResults.forEach(({ playerId: pid, points, zoneType }) => {
                         const p = this.gameState.players.find(pl => pl.id === pid); if (!p) return;

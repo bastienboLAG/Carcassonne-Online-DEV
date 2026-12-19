@@ -178,7 +178,8 @@ export class GameEventSetup {
                 const fairyMeepleKeySnapshot = gameState.fairyState?.meepleKey ?? null;
                 const fairyOwnerIdSnapshot   = gameState.fairyState?.ownerId   ?? null;
 
-                if (scoringResults.length > 0 || goodsResults.length > 0) {
+                // ✅ FIX : un Maire seul dans une ville sans blason ne fait marquer personne (scoringResults vide) mais doit quand même retourner en réserve : on teste aussi meeplesToReturn
+                if (scoringResults.length > 0 || goodsResults.length > 0 || meeplesToReturn.length > 0) {
                     const eventBus      = d.getEventBus();
                     const placedMeeples = d.getPlacedMeeples();
                     scoringResults.forEach(({ playerId, points, zoneType }) => {
