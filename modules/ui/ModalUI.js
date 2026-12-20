@@ -272,10 +272,11 @@ export class ModalUI {
                 { label: 'Capture par les tours', active: !!ext.tower },
                 { label: `Rançon (${PRISONER_BUYBACK_COST} pts)`, active: !!ext.ransom },
             ]},
-            // ✨ NOUVEAU : Maire & Monastère — les règles Chariot, Grange et tuile monastère
+            // ✨ NOUVEAU : Maire & Monastère — les règles Chariot et tuile monastère
             // (« +1 tuile par joueur ») s'ajouteront ici au fil de leur implémentation.
             { title: 'Maire & Monastère', rules: [
-                { label: 'Maire', active: !!ext.mayor },
+                { label: 'Maire',  active: !!ext.mayor },
+                { label: 'Grange', active: !!ext.barn },
             ]},
         ];
         extensionBlocks.forEach(block => {

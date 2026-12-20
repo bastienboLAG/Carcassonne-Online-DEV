@@ -23,6 +23,7 @@
   "ext_tower" : true,
   "ext_ransom": true,
   "ext_mayor": true,
+  "ext_barn": true,
 
 
   "abbot_tiles": true,

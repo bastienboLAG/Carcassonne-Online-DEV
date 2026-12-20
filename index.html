@@ -228,9 +228,8 @@
                         <span>Rançon (3 pts)</span>
                     </label>
                 </details>
-                <!-- ✨ NOUVEAU : Maire & Monastère. Les règles Chariot, Grange et Tuile monastère
-                     (« +1 tuile par joueur ») s'ajouteront ici au fil de leur implémentation ;
-                     la Grange dépendra de « Les champs » (base-fields), comme le Cochon. -->
+                <!-- ✨ NOUVEAU : Maire & Monastère. Les règles Chariot et Tuile monastère
+                     (« +1 tuile par joueur ») s'ajouteront ici au fil de leur implémentation. -->
                 <details>
                     <summary>
                         <strong>Maire &amp; Monastère</strong>
@@ -239,6 +238,12 @@
                     <label class="toggle-option">
                         <input type="checkbox" id="ext-mayor" data-group="all-mayor">
                         <span>Meeple Maire</span>
+                    </label>
+                    <!-- ✨ NOUVEAU : Grange — dépend de « Les champs » (base-fields), grisée et décochée sans eux
+                         (même modèle que le Cochon, cf. LobbyOptions._updateBarnAvailability). -->
+                    <label class="toggle-option" id="ext-barn-label">
+                        <input type="checkbox" id="ext-barn" data-group="all-mayor">
+                        <span>Grange</span>
                     </label>
                 </details>
             </div>

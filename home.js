@@ -645,8 +645,8 @@ function _installHostLobbyOptionSync() {
 
     // Sync temps réel de toutes les options vers les invités
     // ✨ NOUVEAU : 'ext-ransom' ajouté (rançon, dépend de la capture par les tours)
-    // ✨ NOUVEAU : 'tiles-mayor' et 'ext-mayor' (Maire & Monastère)
-    ['base-fields', 'list-remaining', 'use-test-deck', 'enable-debug', 'ext-abbot', 'tiles-abbot', 'ext-large-meeple', 'ext-cathedrals', 'ext-inns', 'tiles-inns-cathedrals', 'tiles-traders-builders', 'ext-builder', 'ext-merchants', 'ext-pig', 'tiles-dragon', 'ext-dragon', 'ext-princess', 'ext-portal', 'ext-fairy-protection', 'ext-fairy-score-turn', 'ext-fairy-score-zone', 'tiles-tower', 'ext-tower', 'ext-ransom', 'tiles-mayor', 'ext-mayor'].forEach(id => {
+    // ✨ NOUVEAU : 'tiles-mayor', 'ext-mayor' et 'ext-barn' (Maire & Monastère)
+    ['base-fields', 'list-remaining', 'use-test-deck', 'enable-debug', 'ext-abbot', 'tiles-abbot', 'ext-large-meeple', 'ext-cathedrals', 'ext-inns', 'tiles-inns-cathedrals', 'tiles-traders-builders', 'ext-builder', 'ext-merchants', 'ext-pig', 'tiles-dragon', 'ext-dragon', 'ext-princess', 'ext-portal', 'ext-fairy-protection', 'ext-fairy-score-turn', 'ext-fairy-score-zone', 'tiles-tower', 'ext-tower', 'ext-ransom', 'tiles-mayor', 'ext-mayor', 'ext-barn'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('change', (e) => {
             multiplayer.broadcast({ type: 'option-change', option: id, value: e.target.checked });
@@ -729,6 +729,7 @@ function _buildHostLobbyHandler() {
                 'ext-ransom':            document.getElementById('ext-ransom')?.checked            ?? false, // ✨ NOUVEAU — rançon
                 'tiles-mayor':           document.getElementById('tiles-mayor')?.checked           ?? false, // ✨ NOUVEAU — Maire & Monastère
                 'ext-mayor':             document.getElementById('ext-mayor')?.checked             ?? false, // ✨ NOUVEAU — Maire
+                'ext-barn':              document.getElementById('ext-barn')?.checked              ?? false, // ✨ NOUVEAU — Grange
                 'start':                 document.querySelector('input[name="start"]:checked')?.value ?? 'unique',
             };
             multiplayer.sendTo(from, { type: 'options-sync', options: currentOptions });
@@ -969,7 +970,8 @@ document.getElementById('start-game-btn').addEventListener('click', async () => 
             // ✨ NOUVEAU : rançon (rachat de prisonnier). Sans elle, les prisonniers ne sont libérés que
             // par échange automatique (cf. TowerUI.setupPrisonerBuyback / executePrisonerBuybackHost).
             ransom:          document.getElementById('ext-ransom')?.checked              ?? false,
-            mayor:           document.getElementById('ext-mayor')?.checked               ?? false  // ✨ NOUVEAU : Maire
+            mayor:           document.getElementById('ext-mayor')?.checked               ?? false, // ✨ NOUVEAU : Maire
+            barn:            document.getElementById('ext-barn')?.checked                ?? false  // ✨ NOUVEAU : Grange
         },
         tileGroups: {
             base:  true,

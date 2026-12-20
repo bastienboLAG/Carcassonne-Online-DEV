@@ -40,6 +40,26 @@ function _updatePigAvailability() {
     saveLobbyOptions();
 }
 
+// ✨ NOUVEAU : disponibilité de la Grange — dépend de « Les champs » (même modèle que le Cochon)
+function _updateBarnAvailability() {
+    const fieldsOn = _checked('base-fields', true);
+    const barnLabel = _id('ext-barn-label');
+    const barnCb    = _id('ext-barn');
+    if (!barnLabel || !barnCb) return;
+    if (!fieldsOn) {
+        barnCb.checked  = false;
+        barnCb.disabled = true;
+        barnLabel.style.opacity       = '0.4';
+        barnLabel.style.pointerEvents = 'none';
+    } else {
+        barnCb.disabled = false;
+        barnLabel.style.opacity       = '';
+        barnLabel.style.pointerEvents = '';
+    }
+    _updateMasterCheckboxSafe('all-mayor');
+    saveLobbyOptions();
+}
+
 function _updateMerchantsAvailability() {
     const tilesOn = _checked('tiles-traders-builders');
     const label   = _id('ext-merchants')?.closest('label');
@@ -213,6 +233,7 @@ function _onMasterChange(masterId) {
             // seules les règles réellement disponibles sont activées.
             applyGroup('all-base');         // coche "Les champs"
             _updatePigAvailability();       // débloque Cochon si champs actif
+            _updateBarnAvailability();      // ✨ NOUVEAU : débloque la Grange si champs actif
             applyGroup('all-traders-builders'); // coche Bâtisseur + Cochon (si dispo)
             _updateMerchantsAvailability(); // débloque Marchands si tuiles TB actives
             applyGroup('all-abbot');
@@ -224,12 +245,13 @@ function _onMasterChange(masterId) {
             applyGroup('all-dragon');       // Dragon/Princesse/Portail si tuiles actives
             _updateDragonAvailability();    // débloque Protection Fée si Dragon actif
             applyGroup('all-dragon');       // re-coche Protection Fée si maintenant dispo
-            applyGroup('all-mayor');        // ✨ NOUVEAU : Maire & Monastère (règles indépendantes des tuiles)
+            applyGroup('all-mayor');        // ✨ NOUVEAU : Maire & Monastère (Maire + Grange si dispo)
         } else {
             // Décocher : pas de dépendances à respecter, on décoche tout directement
             ['all-base', 'all-abbot', 'all-tower', 'all-inns-cathedrals', 'all-traders-builders', 'all-dragon', 'all-mayor']
                 .forEach(applyGroup);
             _updatePigAvailability();
+            _updateBarnAvailability();
             _updateMerchantsAvailability();
             _updateTowerAvailability();
             _updateInnsCthdAvailability();
@@ -293,6 +315,7 @@ function _onMasterChange(masterId) {
     children.forEach(c => { c.checked = checked; });
 
     _updatePigAvailability();
+    _updateBarnAvailability(); // ✨ NOUVEAU
     _updateMerchantsAvailability();
     _updateTowerAvailability();
     _updateInnsCthdAvailability();
@@ -334,6 +357,7 @@ const PRESET_MAP = {
     'ext_ransom':             'ext-ransom',  // ✨ NOUVEAU — rançon (dépend de ext_tower)
     'tiles_mayor':            'tiles-mayor', // ✨ NOUVEAU — Maire & Monastère (+12 tuiles)
     'ext_mayor':              'ext-mayor',   // ✨ NOUVEAU — Maire
+    'ext_barn':               'ext-barn',    // ✨ NOUVEAU — Grange (dépend de play_fields)
 };
 
 export function applyPreset(preset) {
@@ -355,6 +379,7 @@ export function applyPreset(preset) {
     document.querySelectorAll('.ext-master').forEach(m => { if (m.id) _updateMasterCheckboxSafe(m.id); });
 
     _updatePigAvailability();
+    _updateBarnAvailability(); // ✨ NOUVEAU
     _updateInnsCthdAvailability();
     _updateDragonAvailability();
     _updateTowerAvailability(); // ✨ NOUVEAU (inclut la dépendance rançon → capture)
@@ -396,6 +421,7 @@ export function saveLobbyOptions() {
         ext_ransom:               _checked('ext-ransom'),  // ✨ NOUVEAU
         tiles_mayor:              _checked('tiles-mayor'), // ✨ NOUVEAU
         ext_mayor:                _checked('ext-mayor'),   // ✨ NOUVEAU
+        ext_barn:                 _checked('ext-barn'),    // ✨ NOUVEAU
         unplaceable:              document.querySelector('input[name="unplaceable"]:checked')?.value ?? 'reshuffle',
     };
     localStorage.setItem(LS_KEY, JSON.stringify(state));
@@ -429,6 +455,7 @@ export function syncAllOptions() {
         'ext-ransom':            _checked('ext-ransom'),  // ✨ NOUVEAU
         'tiles-mayor':           _checked('tiles-mayor'), // ✨ NOUVEAU
         'ext-mayor':             _checked('ext-mayor'),   // ✨ NOUVEAU
+        'ext-barn':              _checked('ext-barn'),    // ✨ NOUVEAU
         'unplaceable':           document.querySelector('input[name="unplaceable"]:checked')?.value ?? 'reshuffle',
         'start':                 document.querySelector('input[name="start"]:checked')?.value ?? 'unique',
     };
@@ -562,6 +589,7 @@ function _updateTileCount() {
 
 export function updateAllAvailability() {
     _updatePigAvailability();
+    _updateBarnAvailability(); // ✨ NOUVEAU
     _updateMerchantsAvailability();
     _updateInnsCthdAvailability();
     _updateDragonAvailability();
@@ -592,6 +620,10 @@ export function initLobbyOptions({ getIsHost, getInLobby, multiplayer }) {
     // Disponibilité des options (listeners + état initial)
     _id('base-fields')?.addEventListener('change', _updatePigAvailability);
     _updatePigAvailability();
+
+    // ✨ NOUVEAU : la Grange dépend elle aussi de « Les champs »
+    _id('base-fields')?.addEventListener('change', _updateBarnAvailability);
+    _updateBarnAvailability();
 
     _id('tiles-traders-builders')?.addEventListener('change', _updateMerchantsAvailability);
     _updateMerchantsAvailability();
@@ -634,7 +666,7 @@ export function initLobbyOptions({ getIsHost, getInLobby, multiplayer }) {
 
     // Sauvegarde auto à chaque changement
     document.querySelectorAll(
-        '#base-fields, #list-remaining, #use-test-deck, #enable-debug, #ext-abbot, #tiles-abbot, #ext-large-meeple, #ext-cathedrals, #ext-inns, #tiles-inns-cathedrals, #tiles-traders-builders, #ext-builder, #ext-merchants, #ext-pig, #tiles-dragon, #ext-dragon, #ext-princess, #ext-portal, #ext-fairy-protection, #ext-fairy-score-turn, #ext-fairy-score-zone, #tiles-tower, #ext-tower, #ext-ransom, #tiles-mayor, #ext-mayor'
+        '#base-fields, #list-remaining, #use-test-deck, #enable-debug, #ext-abbot, #tiles-abbot, #ext-large-meeple, #ext-cathedrals, #ext-inns, #tiles-inns-cathedrals, #tiles-traders-builders, #ext-builder, #ext-merchants, #ext-pig, #tiles-dragon, #ext-dragon, #ext-princess, #ext-portal, #ext-fairy-protection, #ext-fairy-score-turn, #ext-fairy-score-zone, #tiles-tower, #ext-tower, #ext-ransom, #tiles-mayor, #ext-mayor, #ext-barn'
     ).forEach(el => el.addEventListener('change', saveLobbyOptions));
     document.querySelectorAll('input[name="unplaceable"], input[name="start"]')
         .forEach(el => el.addEventListener('change', saveLobbyOptions));
