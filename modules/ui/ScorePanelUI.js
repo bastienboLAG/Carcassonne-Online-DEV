@@ -1,6 +1,7 @@
 import { getMeepleSize, getGoodsSize, MEEPLE_CONFIG, GOODS_CONFIG } from '../MeepleConfig.js';
 // ✨ NOUVEAU : aperçu visuel provisoire (mode debug) — voir ScorePanelPreview.js pour le retirer
 import { installScorePanelPreview, removeScorePanelPreview, getScorePanelPreviewExtras } from './ScorePanelPreview.js';
+import { BarnRules } from '../rules/BarnRules.js'; // ✨ NOUVEAU : disponibilité de la Grange d'un joueur
 
 // ✨ NOUVEAU : identifiant spécial de la carte « Spectateurs » (jamais un id de joueur réel),
 // utilisé pour l'état d'ouverture desktop/mobile et pour dataset.playerId.
@@ -787,7 +788,10 @@ export class ScorePanelUI {
 
         // ── Rangée 2 : structures ────────────────────────────────────────
         const structuresRow = this._makeRow('structures-row');
-        if (extras.barn   !== undefined) structuresRow.appendChild(colored('Barn', 'Barn.png', extras.barn, 'Grange'));
+        // ✨ NOUVEAU : Grange réelle quand l'extension est active (×1 tant qu'elle n'est pas posée, ×0
+        // ensuite — elle ne revient jamais en réserve) ; sinon aperçu debug, comme le Maire
+        if (ext.barn)                          structuresRow.appendChild(colored('Barn', 'Barn.png', BarnRules.isBarnAvailable(this.gameState, player.id) ? 1 : 0, 'Grange'));
+        else if (extras.barn !== undefined)    structuresRow.appendChild(colored('Barn', 'Barn.png', extras.barn, 'Grange'));
         if (extras.castle !== undefined) structuresRow.appendChild(misc('Castle', 'Castle.png', extras.castle, 'Forteresse'));
         // Pièces de Tour — dans le panneau la taille est fixe (réglée dans MeepleConfig : Tower)
         if (ext.tower) {

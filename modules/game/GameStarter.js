@@ -5,6 +5,7 @@ import { ReconnectionManager } from './ReconnectionManager.js';
 import { initTurnUI } from '../ui/TurnUI.js';
 import { initDragonUI } from './DragonUI.js';
 import { initTowerUI } from './TowerUI.js'; // ✨ NOUVEAU
+import { initBarnUI } from './BarnUI.js'; // ✨ NOUVEAU : Grange
 import { getTowerPiecesForPlayerCount } from '../rules/TowerConfig.js'; // ✨ NOUVEAU
 import { initMeepleActionsUI, initNetworkMeepleListeners } from '../ui/MeepleActionsUI.js';
 import { initGameMenu } from '../ui/GameMenuUI.js';
@@ -94,6 +95,7 @@ export class GameStarter {
         // ── Bloc A : init UI modules (TurnUI déjà initialisé avant _initTurnManager) ──
         initDragonUI(d.getDragonUIDeps());
         initTowerUI(d.getTowerUIDeps()); // ✨ NOUVEAU
+        initBarnUI(d.getBarnUIDeps());   // ✨ NOUVEAU : Grange
         initMeepleActionsUI(d.getMeepleActionsUIDeps());
         initNetworkMeepleListeners(d.getEventBus());
 

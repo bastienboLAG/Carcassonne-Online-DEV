@@ -1,6 +1,6 @@
 /**
  * MeepleActionsUI — UI des actions meeple sur le plateau
- * (rappel abbé, fée, princesse, portail magique, tour)
+ * (rappel abbé, fée, princesse, portail magique, tour, grange)
  *
  * Dépendances injectées via initMeepleActionsUI()
  */
@@ -10,6 +10,7 @@ import {
     applyFloorPlaced, applyCaptureExecuted, applyLockExecuted,
     getTowerLockMeepleAnchor, // ✅ FIX — positionnement du curseur fée sur un garde de tour
 } from '../game/TowerUI.js'; // ✨ NOUVEAU
+import { clearBarnCursors, showBarnCursors } from '../game/BarnUI.js'; // ✨ NOUVEAU : Grange
 
 let _deps = null;
 
@@ -30,6 +31,7 @@ function _isMyTurn()      { return _deps.getIsMyTurn(); }
 export function showMeepleActionCursors() {
     document.querySelectorAll('.meeple-action-cursor, .meeple-action-overlay').forEach(el => el.remove());
     clearTowerCursors(); // ✨ NOUVEAU
+    clearBarnCursors();  // ✨ NOUVEAU : Grange
 
     const gameState = _gs();
     const multiplayer = _mp();
@@ -48,6 +50,9 @@ export function showMeepleActionCursors() {
     // toujours évalué (pose d'étage + capture en attente éventuelle)
     showTowerCursors();
     showPendingTowerCaptureIfAny();
+
+    // ✨ NOUVEAU — Grange : curseurs aux coins éligibles (consomme la phase meeple, comme un étage)
+    showBarnCursors();
 
     const currentFairyKey   = gameState.fairyState?.meepleKey ?? null;
     const pendingPrincess   = gameState._pendingPrincessTile ?? null;
@@ -255,6 +260,7 @@ export function hideAllCursors() {
     _deps.getMeepleCursorsUI()?.hideCursors();
     clearFairyCursors();
     clearTowerCursors(); // ✨ NOUVEAU
+    clearBarnCursors();  // ✨ NOUVEAU : Grange
 }
 
 export function showFairyTargets() {

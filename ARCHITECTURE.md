@@ -15,7 +15,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 - État de jeu : `GameState` (joueurs, dragon, fée, `extraState`), `placedMeeples` (map `"x,y,position"` → meeple),
   zones fusionnées dans `ZoneRegistry` via `ZoneMerger`.
 - Extensions : Abbé, Grand Meeple, Auberges & Cathédrales, Marchands & Bâtisseurs (+Cochon), Princesse & Dragon
-  (+Portail, Fée), Tour, Rivière, Maire & Monastère (Maire livré ; Chariot, Grange et tuile monastère à venir).
+  (+Portail, Fée), Tour, Rivière, Maire & Monastère (Maire livré, Grange en cours ; Chariot et tuile monastère à venir).
 
 ## Racine
 
@@ -33,7 +33,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 | `Board.js` | Plateau : `placedTiles`, `canPlaceTile` (check géométrique + contrainte rivière) |
 | `Tile.js` | Modèle d'une tuile : zones, rotation, `getEdgeType` |
 | `Deck.js` | Chargement (`data/{Groupe}/{id}.json`), mélange, pioche, remélange tuile dragon |
-| `GameState.js` | État partagé : joueurs, dragon, fée, `extraState`, `_pending*` transitoires, `remapPlayerId` |
+| `GameState.js` | État partagé : joueurs, dragon, fée, `extraState` (tours, prisonniers, granges), `_pending*` transitoires, `remapPlayerId` |
 | `LobbyOptions.js` | Cases du lobby, presets, coches maîtres, dépendances entre options, `localStorage` |
 | `MeepleConfig.js` | Tailles des pions/jetons/tuile bonus par contexte d'affichage (`getMeepleSize`) |
 | `MeepleUtils.js` | Poids de majorité d'un meeple, selon sa zone (Grand = 2, Maire = blasons de la ville, Bâtisseur/Cochon = 0) |
@@ -60,6 +60,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 | `DragonConfig.js` | Types de meeples mangeables par le dragon / ciblables par la fée |
 | `TowerRules.js` | Tour : étages, portée de capture, verrouillage, réciprocité de prisonniers |
 | `TowerConfig.js` | Pièces par nombre de joueurs, meeples capturables, coût de rachat |
+| `BarnRules.js` | Grange : fonctions statiques pures (coin « corner:cx,cy » → champ fusionné, coins posables, disponibilité) |
 
 ## `modules/game/` — logique de partie
 
@@ -80,6 +81,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 | `UnplaceableTileManager.js` | Tuiles implaçables : badge, remélange/destruction, cas rivière/dragon |
 | `DragonUI.js` | Orchestration/affichage Dragon et Fée (pions, curseurs, phase dragon) |
 | `TowerUI.js` | Orchestration Tour : étages, verrouillage, capture, échange et rachat de prisonniers |
+| `BarnUI.js` | Orchestration Grange : curseurs de coin, sélecteur, validation/exécution hôte, application, rendu (`renderAllBarnsFromState`) |
 | `ReconnectionManager.js` | Pause, exclusion, full-state-sync, handler réseau en jeu (joueurs qui reviennent) |
 | `HostMigration.js` | Changement d'hôte (partie et lobby) : snapshot, élection, promotion, ancien hôte |
 | `NavigationManager.js` | Zoom + déplacement du plateau (souris/tactile) |
@@ -98,7 +100,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 | `MeepleCursorsUI.js` | Curseurs de placement de meeple, curseurs de rappel d'Abbé |
 | `MeepleSelectorUI.js` | Sélecteur de type de meeple (dont portail) |
 | `MeepleDisplayUI.js` | Affichage des meeples posés |
-| `MeepleActionsUI.js` | Actions sur pions : rappel Abbé, fée, princesse, portail ; listeners réseau Tour/Portail/Princesse |
+| `MeepleActionsUI.js` | Actions sur pions : rappel Abbé, fée, princesse, portail ; point d'entrée des curseurs Tour et Grange ; listeners réseau Tour/Portail/Princesse |
 | `ModalUI.js` | Modales génériques (tuiles restantes, règles de la partie) |
 | `GameMenuUI.js` | Visibilité des boutons du menu en jeu |
 | `LobbyUI.js` | Liste des joueurs (6 emplacements + bloc Spectateurs), couleurs, code de partie, modale joueur/spectateur |
@@ -131,6 +133,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 8. **Nouvelle extension** : suivre la check-list. → DN §8
 9. **Nouvelle pièce affichée dans le panneau joueur** : la ranger dans la bonne des 4 rangées de `ScorePanelUI._buildMeeplesDisplay`. → DN §10
 10. **Nouveau type de meeple (drapeau joueur `hasXxx`)** : parcourir la chaîne complète d'init, pose, retours en réserve, diffusion, undo et affichage. → DN §9 (Maire)
+11. **Grange** : stockée dans `extraState.barns` (clé de coin `"corner:cx,cy"` → id du propriétaire, jamais dans `placedMeeples`), champ du coin **toujours recalculé** (`BarnRules.getCornerZone`), jamais stocké. → DN §9
 
 ## Symptôme → fichiers
 
@@ -157,6 +160,7 @@ Carcassonne en HTML/CSS/JS vanilla (modules ES, aucun framework), multijoueur P2
 | Interaction Dragon/Fée ↔ garde de tour | DN §7 |
 | Bâtisseur / Cochon / Marchandises | `rules/BuilderRules.js`, `MeepleUtils.js` |
 | Maire (force, pose, retour en réserve) | `MeepleUtils.js`, `Scoring.js`, `MeeplePlacement.js`, `MeepleCursorsUI.js`, `MeepleSelectorUI.js`, DN §9 |
+| Grange (curseur de coin, pose, rendu, option du lobby) | `BarnUI.js`, `rules/BarnRules.js`, `MeepleActionsUI.js` (`showMeepleActionCursors`), `GameState.js` (`extraState.barns`), `LobbyOptions.js`, `ScorePanelUI.js`, DN §9 |
 | Abbé / jardin | `rules/AbbeRules.js`, `MeepleActionsUI.js` (`handleAbbeRecall`) |
 | Auberges / Cathédrales / Grand meeple | `rules/InnsRules.js` |
 | Spectateurs : 7ᵉ joueur, partie complète, liste du lobby, carte Spectateurs | `home.js` (handler lobby hôte), `ReconnectionManager.js` (`game-in-progress`, CAS 1/2), `LobbyJoin.js`, `LobbyUI.js`, `ScorePanelUI.js`, DN §2 et §10 |

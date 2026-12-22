@@ -347,6 +347,9 @@ eventBus.on('tile-drawn', (data) => {
         // étage n'ait été posé ce tour-ci (showPendingTowerCaptureIfAny relit cette
         // valeur à chaque showMeepleActionCursors).
         gameState._pendingTowerCapture = null;
+        // ✨ NOUVEAU : même raison pour la Grange — le coin posé au tour précédent (transitoire, non
+        // sérialisé) ne doit pas déclencher un décompte de pose au tour suivant, surtout côté invité.
+        gameState._pendingBarnPlacement = null;
     }
     // Invité : reset des flags de placement du tour précédent
     // (l'hôte le fait via undoManager.reset(), le guest doit le faire ici)
@@ -1433,6 +1436,20 @@ function _makeStarter() {
             onUpdateTurnDisplay: () => updateTurnDisplay(),
             hideAllCursors:      () => hideAllCursors(),
             afficherToast, // ✨ NOUVEAU — toast du rachat de prisonnier
+        }),
+        // ✨ NOUVEAU — deps pour initBarnUI (Grange)
+        getBarnUIDeps: () => ({
+            getGameState:        () => gameState,
+            getGameConfig:       () => gameConfig,
+            getMultiplayer:      () => multiplayer,
+            getGameSync:         () => gameSync,
+            getZoneMerger:       () => zoneMerger,
+            getPlateau:          () => plateau,
+            getUndoManager:      () => undoManager,
+            getIsHost:           () => isHost,
+            getIsMyTurn:         () => isMyTurn,
+            onUpdateTurnDisplay: () => updateTurnDisplay(),
+            hideAllCursors:      () => hideAllCursors(),
         }),
         // deps pour initMeepleActionsUI
         getMeepleActionsUIDeps: () => ({

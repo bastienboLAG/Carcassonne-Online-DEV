@@ -22,6 +22,9 @@ export function remapExtraStateIds(extraState, oldId, newId) {
     Object.values(prisoners).forEach(list => {
         list.forEach(entry => { if (entry.ownerId === oldId) entry.ownerId = newId; });
     });
+    // ✨ NOUVEAU : Granges — clé = coin "corner:cx,cy", VALEUR = id du propriétaire
+    const barns = extraState.barns ?? {};
+    Object.keys(barns).forEach(k => { if (barns[k] === oldId) barns[k] = newId; });
 }
 
 /**
@@ -74,12 +77,20 @@ export class GameState {
             towers: {},
             // Map playerId (capturant) -> [{ type, ownerId }]
             prisoners: {},
+            // ✨ NOUVEAU : Map "corner:cx,cy" -> playerId (propriétaire de la grange posée à cette
+            // intersection de 4 tuiles). Le champ du coin n'est jamais stocké (recalculé, cf. BarnRules).
+            barns: {},
         };
 
         // ✨ NOUVEAU : cible de capture en attente après pose d'un étage (comme _pendingPrincessTile)
         // Transitoire, turn-scoped, non sérialisé — délibérément PAS dans extraState (voir
         // ARCHITECTURE.md : extraState ne contient que de l'état persistant, pas les _pending*).
         this._pendingTowerCapture = null;
+
+        // ✨ NOUVEAU : clé "corner:cx,cy" de la grange posée pendant le tour EN COURS (null sinon).
+        // Transitoire, non sérialisé, comme les autres _pending* : sert au décompte de pose, déclenché
+        // à la fin du tour pour ne pas modifier un score dans la fenêtre d'annulation.
+        this._pendingBarnPlacement = null;
 
         // ✨ NOUVEAU : échange automatique de prisonniers — vérification différée à la fin du
         // tour du capturant (voir TowerUI.checkPendingReciprocalExchange). Posé immédiatement
@@ -378,10 +389,11 @@ export class GameState {
         };
 
         // ✨ NOUVEAU : extraState générique — ajouter une nouvelle sous-clé ici (ex: sheep,
-        // barns, bridges, fortresses) ne demande AUCUNE autre modification dans ce fichier.
+        // bridges, fortresses) ne demande AUCUNE autre modification dans ce fichier.
         this.extraState = {
             towers:    data.extraState?.towers    ?? {},
             prisoners: data.extraState?.prisoners ?? {},
+            barns:     data.extraState?.barns     ?? {}, // ✨ NOUVEAU : Granges
         };
         this.hasPrisonerBuybacks = data.hasPrisonerBuybacks ?? false;
         this.towerPiecesQuota    = data.towerPiecesQuota    ?? 0; // ✅ FIX
