@@ -5,6 +5,7 @@ import {
     applyPrisonerBuybackExecuted, executePrisonerBuybackHost, // ✨ NOUVEAU — Rachat de prisonnier
     checkPendingReciprocalExchange, // ✨ NOUVEAU — Échange automatique différé à la fin du tour
 } from './TowerUI.js';
+import { executeBarnPlaceHost, applyBarnPlaced } from './BarnUI.js'; // ✨ NOUVEAU — Grange
 
 /**
  * GameSyncCallbacks - Factorise tous les callbacks réseau (hôte et invités)
@@ -241,6 +242,14 @@ export class GameSyncCallbacks {
             this.eventBus.emit('network-tower-lock-executed', data);
         };
 
+        // ✨ NOUVEAU — Grange : appliquée directement (pas via eventBus, cf. DN §1.1 : BarnUI expose une
+        // fonction d'application idempotente utilisable côté hôte comme côté invités). L'invité qui a
+        // envoyé la requête reçoit lui aussi ce message (écho) et applique alors à la réception.
+        gs.onBarnPlaced = (data) => {
+            if (this.isHost) return; // l'hôte a déjà appliqué localement dans executeBarnPlaceHost
+            applyBarnPlaced(data.cx, data.cy, data.playerId);
+        };
+
         // ✨ NOUVEAU — Échange automatique de prisonniers (Extension Tour)
         // Appliqué directement (pas via eventBus) : TowerUI expose déjà des fonctions
         // d'application idempotentes utilisables aussi bien côté hôte que côté invités.
@@ -339,7 +348,7 @@ export class GameSyncCallbacks {
                 dragonPos:      JSON.parse(JSON.stringify(this.gameState.dragonPos ?? null)),
                 dragonPhase:    JSON.parse(JSON.stringify(this.gameState.dragonPhase ?? {})),
                 pendingPortalTile: this.gameState._pendingPortalTile ? JSON.parse(JSON.stringify(this.gameState._pendingPortalTile)) : null,
-                extraState:     JSON.parse(JSON.stringify(this.gameState.extraState)), // ✨ NOUVEAU
+                extraState:     JSON.parse(JSON.stringify(this.gameState.extraState)), // ✨ NOUVEAU (inclut towers, prisoners et barns)
                 // ✅ FIX : rachat de prisonnier — même raison que GameEventSetup._installUndo :
                 // um.undo() ci-dessus a déjà restauré gameState._turnBuybackUsed en cohérence
                 // avec extraState.prisoners ; on transmet cette valeur à l'invité qui a demandé
@@ -548,6 +557,14 @@ export class GameSyncCallbacks {
             if (data.type === 'tower-lock-request') {
                 if (this.gameState.getCurrentPlayer()?.id !== from) { console.warn('⚠️ tower-lock-request rejeté de', from); return; }
                 executeLockHost(data.x, data.y, from, data.meepleType);
+                return;
+            }
+            // ✨ NOUVEAU — Grange : requête invité → hôte. L'identité fiable est `from` (jamais
+            // data.playerId) ; toute la validation (tour, tuile posée, phase meeple libre, coin valide,
+            // grange disponible) est refaite dans executeBarnPlaceHost.
+            if (data.type === 'barn-place-request') {
+                if (this.gameState.getCurrentPlayer()?.id !== from) { console.warn('⚠️ barn-place-request rejeté de', from); return; }
+                executeBarnPlaceHost(data.cx, data.cy, from);
                 return;
             }
             // ✨ NOUVEAU — Échange automatique de prisonniers : requête de choix invité → hôte.

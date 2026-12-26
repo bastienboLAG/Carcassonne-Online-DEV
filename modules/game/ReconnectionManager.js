@@ -504,14 +504,14 @@ export class ReconnectionManager {
 
     /**
      * ✨ NOUVEAU : retire du DOM tout ce qu'applyFullStateSync va redessiner (meeples, tours,
-     * dragon, fée, slots, curseurs). Nécessaire quand l'état est appliqué sur une page déjà
+     * granges, dragon, fée, slots, curseurs). Nécessaire quand l'état est appliqué sur une page déjà
      * en jeu (reconnexion sans rechargement, changement d'hôte) : sans cela, les éléments
      * existants seraient dupliqués.
      */
     _clearBoardDom() {
         document.querySelectorAll(
             '.meeple-container, .slot, .meeple-cursors-container, .meeple-action-overlay, ' +
-            '.tower-floor-cursor-overlay, .tower-capture-cursor-overlay, .dragon-move-cursor-overlay, ' +
+            '.tower-floor-cursor-overlay, .tower-capture-cursor-overlay, .barn-cursor-overlay, .dragon-move-cursor-overlay, ' +
             '.dragon-visited-overlay, .abbe-recall-overlay'
         ).forEach(el => el.remove());
     }
@@ -605,6 +605,13 @@ export class ReconnectionManager {
         // même quand des tours avaient été posées avant sa déconnexion.
         if (gameConfig.tileGroups?.tower) {
             d.renderAllTowersFromState?.();
+        }
+
+        // ✨ NOUVEAU : même raison pour les granges — extraState.barns est déjà restauré par
+        // gameState.deserialize(), mais le DOM vient d'être vidé par _clearBoardDom (les granges
+        // vivent dans les .meeple-container). Redessinées après les meeples.
+        if (gameConfig.extensions?.barn) {
+            d.renderAllBarnsFromState?.();
         }
 
         const tuilePosee = data.tuilePosee ?? false;
@@ -951,7 +958,7 @@ export class ReconnectionManager {
                         if (gsp2) d.getPlayers().push({ id: from, name: gsp2.name, color: gsp2.color, isHost: false });
                     }
                     Object.values(d.getPlacedMeeples()).forEach(m => { if (m.playerId === oldPeerId) m.playerId = from; });
-                    // ✨ NOUVEAU : remap COMPLET de l'ancien id (tours verrouillées, prisonniers, fée,
+                    // ✨ NOUVEAU : remap COMPLET de l'ancien id (tours verrouillées, prisonniers, granges, fée,
                     // échange en attente, snapshots d'annulation, meeples) — voir
                     // GameState.remapPlayerId. Les autres invités l'appliquent à la réception de
                     // `player-id-remapped` (diffusé plus bas, après players-update).

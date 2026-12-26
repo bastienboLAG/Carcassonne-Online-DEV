@@ -37,6 +37,7 @@ import {
     restorePendingPrisonerExchangeUI,
 } from './modules/game/TowerUI.js';
 import { TowerRules } from './modules/rules/TowerRules.js'; // ✨ NOUVEAU (import direct non utilisé ici mais gardé pour clarté — l'instanciation réelle se fait dans GameModuleInitializer)
+import { renderAllBarnsFromState } from './modules/game/BarnUI.js'; // ✨ NOUVEAU : redessine les granges après undo ou reconnexion
 import {
     initTurnUI,
     updateTurnDisplay, updateMobileButtons, updateMobileTilePreview,
@@ -1065,6 +1066,7 @@ function initializeGameModules() {
         showDragonVisitedTiles,
         hideAllCursors,
         renderAllTowersFromState, // ✨ NOUVEAU — relayé jusqu'à UndoManager.initVisualHandlers
+        renderAllBarnsFromState,  // ✨ NOUVEAU : idem pour les granges
     }).init();
 }
 
@@ -1533,6 +1535,7 @@ function _makeStarter() {
             startGameTimerFrom,
             updateTurnDisplay,
             renderAllTowersFromState, // ✨ NOUVEAU — corrige le rendu des tours manquant à la reconnexion
+            renderAllBarnsFromState,  // ✨ NOUVEAU : redessine les granges à la reconnexion / reprise d'hôte
             // ✅ FIX NOUVEAU — réaffiche la modale d'échange de prisonnier après un
             // full-state-sync si un choix était en attente au moment du rechargement.
             restorePendingPrisonerExchangeUI,

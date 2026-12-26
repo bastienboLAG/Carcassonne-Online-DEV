@@ -136,6 +136,7 @@ export class GameModuleInitializer {
             hideAllCursors:       d.hideAllCursors,
             updateTurnDisplay:    d.updateTurnDisplay,
             renderAllTowersFromState: d.renderAllTowersFromState, // ✨ NOUVEAU — redessine towers/gardes après une annulation
+            renderAllBarnsFromState:  d.renderAllBarnsFromState,  // ✨ NOUVEAU — redessine les granges après une annulation
         });
         d.setUndoManager(undoManager);
 

@@ -33,6 +33,8 @@ export class GameSync {
         this.onTowerFloorPlaced     = null;
         this.onTowerCaptureExecuted = null;
         this.onTowerLockExecuted    = null;
+        // ✨ NOUVEAU — Grange (Maire & Monastère)
+        this.onBarnPlaced           = null;
         // ✨ NOUVEAU — Échange automatique de prisonniers (Extension Tour)
         this.onPrisonerExchangeResolved = null;
         this.onPrisonerExchangePending  = null;
@@ -79,6 +81,7 @@ export class GameSync {
             'dragon-premature-tile', 'dragon-end-turn-request', 'princess-ejected', 'princess-eject-request',
             'portal-meeple-placed', 'portal-meeple-request',
             'tower-floor-placed', 'tower-capture-executed', 'tower-lock-executed', // ✨ NOUVEAU
+            'barn-placed', // ✨ NOUVEAU — Grange posée (hôte → tous)
             'prisoner-exchange-resolved', 'prisoner-exchange-pending', // ✨ NOUVEAU — Échange auto de prisonniers
             'prisoner-buyback-executed', // ✨ NOUVEAU — Rachat de prisonnier
             'host-snapshot', // ✨ NOUVEAU — Snapshot d'état diffusé par l'hôte (changement d'hôte)
@@ -87,8 +90,8 @@ export class GameSync {
             // NOTE: 'return-to-lobby', 'player-order-update' et 'game-starting' 
             //       sont gérés par le lobby handler
             // NOTE: 'tower-floor-request', 'tower-capture-request', 'tower-lock-request',
-            //       'prisoner-exchange-choice-request' et 'prisoner-buyback-request'
-            //       (invité → hôte) sont interceptés directement dans
+            //       'barn-place-request', 'prisoner-exchange-choice-request' et
+            //       'prisoner-buyback-request' (invité → hôte) sont interceptés directement dans
             //       GameSyncCallbacks._attachHostCallbacks, pas ici.
         ];
         return gameMessages.includes(type);
@@ -497,6 +500,17 @@ export class GameSync {
     }
 
     /**
+     * ✨ NOUVEAU — Grange : hôte → tous, grange posée au coin (cx,cy) par `playerId`.
+     * L'émetteur de la requête reçoit lui aussi ce message (écho) et l'applique à la réception.
+     */
+    syncBarnPlaced(cx, cy, playerId) {
+        this.multiplayer.broadcast({
+            type: 'barn-placed',
+            cx, cy, playerId
+        });
+    }
+
+    /**
      * ✨ NOUVEAU — Échange automatique de prisonniers (Extension Tour) : hôte → tous,
      * échange résolu (résolution immédiate sans ambiguïté, ou après un choix du joueur concerné)
      * ✅ FIX : `freshlyCapturedType` transmis en plus — type du meeple que le capturant
@@ -755,6 +769,11 @@ export class GameSync {
 
             case 'tower-lock-executed':
                 if (this.onTowerLockExecuted) this.onTowerLockExecuted(data);
+                break;
+
+            // ✨ NOUVEAU — Grange posée (reçu par les invités, y compris l'émetteur de la requête)
+            case 'barn-placed':
+                if (this.onBarnPlaced) this.onBarnPlaced(data);
                 break;
 
             // ✨ NOUVEAU — Échange automatique de prisonniers (Extension Tour)

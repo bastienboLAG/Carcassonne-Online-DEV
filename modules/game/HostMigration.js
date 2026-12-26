@@ -211,6 +211,7 @@ export class HostMigration {
         const gs = d.getGameState();
         if (gs) {
             gs._pendingTowerCapture    = null;
+            gs._pendingBarnPlacement   = null; // ✨ NOUVEAU : Grange posée pendant le tour avorté
             gs._pendingReciprocalCheck = null;
             gs._pendingPrincessTile    = null;
             gs._pendingPortalTile      = null;

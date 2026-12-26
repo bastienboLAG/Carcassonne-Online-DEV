@@ -78,8 +78,8 @@ export class UndoManager {
             })),
             lastPlacedTile: this.lastPlacedTileBeforeTurn, // épingle avant ce tour
             fairyState: this.deepCopy(this.gameState.fairyState ?? { ownerId: null, meepleKey: null }),
-            // ✨ NOUVEAU : état persistant des extensions (towers/prisoners, et futures
-            // structures — moutons, granges, ponts, forteresses, cf. ARCHITECTURE.md).
+            // ✨ NOUVEAU : état persistant des extensions (towers/prisoners/barns, et futures
+            // structures — moutons, ponts, forteresses, cf. ARCHITECTURE.md).
             // Copié en bloc, restauré génériquement par restoreExtraState() — aucune extension
             // future n'a besoin de toucher ce fichier pour être prise en compte par l'undo.
             extraState: this.deepCopy(this.gameState.extraState),
@@ -339,8 +339,8 @@ export class UndoManager {
 
     /**
      * ✨ NOUVEAU : restaure gameState.extraState de façon générique, sans connaître la liste
-     * des sous-structures qu'il contient (towers, prisoners, et toute future structure
-     * d'extension type moutons/granges/ponts/forteresses — cf. ARCHITECTURE.md, section
+     * des sous-structures qu'il contient (towers, prisoners, barns, et toute future structure
+     * d'extension type moutons/ponts/forteresses — cf. ARCHITECTURE.md, section
      * "Ajouter une extension avec pièces/état persistant"). Préserve l'identité des objets
      * (vidage + réassignation) plutôt que de remplacer la référence, par cohérence avec le
      * traitement de placedMeeples ailleurs dans ce fichier.
@@ -411,7 +411,7 @@ export class UndoManager {
             if (fairyOwner) fairyOwner.hasFairy = true;
         }
 
-        // ✨ NOUVEAU : restaurer extraState (towers/prisoners, et futures structures
+        // ✨ NOUVEAU : restaurer extraState (towers/prisoners/barns, et futures structures
         // d'extension — générique, cf. restoreExtraState).
         this.restoreExtraState(snapshot.extraState);
 
@@ -431,6 +431,9 @@ export class UndoManager {
         // qu'elles référencent n'existe plus une fois extraState.prisoners restauré ci-dessus).
         this.gameState._pendingTowerCapture    = null;
         this.gameState._pendingReciprocalCheck = null;
+        // ✨ NOUVEAU : même raison pour la Grange — une pose annulée ne doit pas déclencher de
+        // décompte de pose à la fin du tour (extraState.barns, lui, vient d'être restauré).
+        this.gameState._pendingBarnPlacement   = null;
 
         // Restaurer compteur de meeples des joueurs
         snapshot.playerMeeples.forEach(saved => {
@@ -533,6 +536,9 @@ export class UndoManager {
         // déplacement dragon ayant mangé un garde peuvent tous avoir eu lieu dans le même
         // tour qu'une autre action annulée. Coût négligeable si l'extension Tour est inactive.
         d.renderAllTowersFromState?.();
+        // ✨ NOUVEAU : même principe pour les granges (extraState.barns déjà restauré à ce stade) —
+        // une grange posée puis annulée doit disparaître du plateau.
+        d.renderAllBarnsFromState?.();
 
         // Cas dragon : annuler un déplacement dragon
         if (undoneAction.type === 'dragon-move-undo') {
@@ -607,8 +613,9 @@ export class UndoManager {
                 // Undo placement meeple normal : retirer le meeple DOM
                 document.querySelectorAll(`.meeple[data-key="${undoneAction.meeple.key}"]`).forEach(el => el.remove());
             } else {
-                // Undo éjection princesse OU pose d'étage/capture Tour : re-rendre tous les
-                // meeples du snapshot (le pion de tour a déjà été redessiné plus haut)
+                // Undo éjection princesse OU pose d'étage/capture Tour OU pose de grange : re-rendre
+                // tous les meeples du snapshot (le pion de tour et les granges ont déjà été redessinés
+                // plus haut)
                 document.querySelectorAll('.meeple').forEach(el => el.remove());
                 Object.entries(placedMeeples).forEach(([key, meeple]) => {
                     const [mx, my, mp] = key.split(',').map(Number);
@@ -738,11 +745,12 @@ export class UndoManager {
                     }
                 }
             });
-            // ✨ NOUVEAU : restaurer extraState (towers/prisoners, générique) et les champs
-            // transitoires Tour — même traitement que restoreSnapshot() côté hôte.
+            // ✨ NOUVEAU : restaurer extraState (towers/prisoners/barns, générique) et les champs
+            // transitoires Tour/Grange — même traitement que restoreSnapshot() côté hôte.
             if (s.extraState) this.restoreExtraState(s.extraState);
             gameState._pendingTowerCapture    = null;
             gameState._pendingReciprocalCheck = null;
+            gameState._pendingBarnPlacement   = null; // ✨ NOUVEAU : Grange
             // ✅ FIX : rachat de prisonnier — restaurer le compteur "une rançon par tour" côté
             // invité, en cohérence avec extraState.prisoners restauré juste au-dessus (même
             // raison que UndoManager.restoreSnapshot côté hôte).
